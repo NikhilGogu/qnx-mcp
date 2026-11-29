@@ -14,7 +14,7 @@ QNX publishes Markdown agent skills ([qnx/qnx-agent-skills](https://github.com/q
 | Did it crash? | parse `Memory fault (core dumped)` and `$?` | `outcome: crashed`, `signal_name`, exact core path from dumper, `core_ready_ms` |
 | Which core? | guess `/data/var/dumper/<name>.core` | dumper's own answer (`DCMD_DUMPER_NOTIFYEVENT` pulse, `DCMD_DUMPER_GETPATH`), core moved into the run's directory |
 | Is it the right core? | not checked | build ID, deployed path and pid checked against the run; `core_mismatch` otherwise |
-| Backtrace | copy core, pick gdb, set sysroot, read text | `get_crash`: faulting frame, first user frame, locals, source, every thread |
+| Backtrace | copy core, pick gdb, set sysroot, read text | `get_crash`: faulting frame, first user frame, locals, source, stacks for up to 64 threads with 16 frames each |
 | Services | `nohup`, then tail files by hand | `run_start` / `run_poll` (byte cursors) / `run_stop` |
 | Which target? | whatever IP the agent typed | named targets, allowlist, per-target lock, pinned host key |
 
@@ -134,7 +134,7 @@ The agent is treated as capable, fallible and possibly prompt-injected (it reads
 
 The server binary is `qnx-mcp` from the venv (`pip install -e .`). Environment variables are listed in the README. Tested clients (sanitized transcripts in `docs/evidence/`):
 
-* **Claude Code 2.1.312**: `claude mcp add -s project qnx -- ssh -T <box> env "QNX_MCP_ALLOW_TARGETS='tb,tb[0-9]*'" QNX_MCP_TARGETS_DIR=... <venv>/bin/qnx-mcp`, then a headless `claude -p` session: the init event showed the server `connected` with 17 `mcp__qnx__*` tools, the model listed them and called `target_status` (26.7 s for the whole session).
+* **Claude Code 2.1.312**: `claude mcp add -s project qnx -- ssh -T <box> env "QNX_MCP_ALLOW_TARGETS='tb,tb[0-9]*'" QNX_MCP_TARGETS_DIR=... <venv>/bin/qnx-mcp`, then a headless `claude -p` session: the init event showed the server `connected` with 17 `mcp__qnx__*` tools, the model listed them and called `target_status`.
 * **Codex CLI 0.160.0**: `codex exec` with `-c mcp_servers.qnx.command="ssh"` and `-c mcp_servers.qnx.args=[...]`; the transcript shows an `mcp_tool_call` to `target_status` with structured content.
 * **Cursor and VS Code**: config snippets in the README; untested.
 
@@ -155,7 +155,7 @@ Audience: developers new to QNX who already use a coding agent. About 45 minutes
 
 ## 8. Measurement
 
-The evaluation is in [eval/](../eval), copied from the qnx-mcp-eval repository at commit 83925d9: the protocol preregistered in [eval/PROTOCOL.md](../eval/PROTOCOL.md) with dated amendments, the tasks with their hidden oracles, reference fixes and ground truth, the harness, every summary, and every trial in `eval/results/raw.tar.xz`. Claude Code 2.1.312 on Amazon Bedrock drives the agent; each trial gets a fresh QNX OS 8.0 x86_64 QEMU target and a fresh workspace; an automatic oracle with unseen inputs decides success, and a blind judge (no arm, no transcript) decides whether the stated root cause is right.
+The evaluation is in [eval/](../eval), copied from the qnx-mcp-eval repository at commit 83925d9: the protocol preregistered in [eval/PROTOCOL.md](../eval/PROTOCOL.md) with dated amendments, the tasks with their hidden oracles, reference fixes and ground truth, the harness, and every summary. The trial transcripts are kept by the authors and are not in the repository. Claude Code 2.1.312 on Amazon Bedrock drives the agent; each trial gets a fresh QNX OS 8.0 x86_64 QEMU target and a fresh workspace; an automatic oracle with unseen inputs decides success, and a blind judge (no arm, no transcript) decides whether the stated root cause is right.
 
 * Phases 1 and 2 (eight tasks each; arm A = QNX's agent skills plus a root shell over SSH, arm B = the same plus qnx-mcp): every trial that ran passed in both arms (phase 1: pilot 8/8 and an arm A screen 6/6; phase 2: arm A screens 16/16 twice, pilot Sonnet 28 of 32 trials and Haiku 6 of 32 before the budget guard stopped it). With SSH available, Sonnet used qnx-mcp mainly for crashes, and Haiku, with the MCP tools deferred behind tool search, did not load them.
 * Phase 3, no shell on the target (README "What the study shows"): arm A against arm C = the same skills plus qnx-mcp 0.2.1, with the agent's ssh, scp and sftp refusing the target. 160 trials: oracle 40/40 in every arm and model; root cause Sonnet 39/40 (A) and 40/40 (C), Haiku 40/40 (A) and 39/40 (C); arm C needed about twice the turns and 61 percent (Sonnet) and 47 percent (Haiku) more cost per trial at the median. Two gaps found there are fixed in v0.3.0: `process_stop` refused services started with a relative path (23 of 80 arm C trials), and `remote_binary` could have started a shell or a system program (no agent did).

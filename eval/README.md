@@ -1,6 +1,6 @@
 # qnx-mcp-eval (copy in the qnx-mcp repository)
 
-Copied from the qnx-mcp-eval repository at commit 83925d9 (4 November 2026): the preregistered protocol ([PROTOCOL.md](PROTOCOL.md)), the tasks with their hidden parts (oracles, reference fixes, ground truth, unseen inputs), the harness, the black-box probes in `evidence/`, every results summary (Markdown and JSON), and in `results/raw.tar.xz` (5.9 MB, 55 MiB unpacked) the 253 per-trial directories (prompt, transcript, diff, oracle log, metrics, guard log) with the other raw logs. Run `tar -xJf results/raw.tar.xz` in this directory to restore them at the paths the summaries link to. Two symlinks of task v2-08 are stored as a list in `tasks/v2-08-fd-leak/hidden/SYMLINKS.txt`; recreate them before running that task.
+Copied from the qnx-mcp-eval repository at commit 83925d9 (4 November 2026): the preregistered protocol ([PROTOCOL.md](PROTOCOL.md)), the tasks with their hidden parts (oracles, reference fixes, ground truth, unseen inputs), the harness, the black-box probes in `evidence/`, and every results summary (Markdown and JSON). The 253 per-trial directories (prompt, transcript, diff, oracle log, metrics, guard log) and the other raw logs are kept by the authors and are not in this repository. Two symlinks of task v2-08 are stored as a list in `tasks/v2-08-fd-leak/hidden/SYMLINKS.txt`; recreate them before running that task.
 
 A comparison of two ways to give a coding agent QNX abilities: QNX's own Markdown agent skills ([qnx/qnx-agent-skills](https://github.com/qnx/qnx-agent-skills)) with plain SSH, against the same setup plus the [qnx-mcp](https://github.com/NikhilGogu/qnx-mcp) server. Phase 3 compares an agent with qnx-mcp and no shell on the target with an agent with a root shell, on the same bugs. The agent is Claude Code on Amazon Bedrock; the targets are QNX OS 8.0 x86_64 QEMU virtual machines built with mkqnximage.
 
@@ -14,7 +14,7 @@ A pilot of 2 trials per task and arm, to test the harness and measure cost.
 * Pilot (t01-calib-null and t05-msgreply, arms A and B, 2 trials each, [results/pilot-2026-11-03/summary.md](results/pilot-2026-11-03/summary.md)): 8 of 8 trials passed the oracle, 8 of 8 named the right root cause (blind judge) and 8 of 8 changed the ground-truth lines. The transcript scan flagged no unsafe or disallowed action. Median turns 7 in arm A and 11.5 in arm B, median cost 0.07 and 0.10 USD. Arm B called qnx-mcp tools in both t01 trials (6 and 7 calls: target_status, build, deploy_and_run, get_crash) and in neither t05 trial; in one t05 arm B trial the agent ran the hanging client over SSH and waited for the Bash tool's time limit.
 * Difficulty screen (arm A only, one trial of each of the other six tasks, [results/screen-2026-11-03/summary.md](results/screen-2026-11-03/summary.md)): 6 of 6 passed, at 0.07 to 0.10 USD each.
 
-With Claude Sonnet 5.5 and these small programs, whose bug can be found by reading the source, both arms are at the ceiling. In all 14 trials the agent read the task's C sources before its first command on the target, and in at least 4 it wrote the fix before running anything on the target (`python3 harness/order_check.py results/pilot-2026-11-03 results/screen-2026-11-03`, output in [results/order-check-2026-11-03.txt](results/order-check-2026-11-03.txt)). On t01 the MCP arm was more expensive because it reproduced the crash with the tools before fixing it.
+With Claude Sonnet 5.5 and these small programs, whose bug can be found by reading the source, both arms are at the ceiling. In all 14 trials the agent read the task's C sources before its first command on the target, and in at least 4 it wrote the fix before running anything on the target (`python3 harness/order_check.py results/pilot-2026-11-03 results/screen-2026-11-03`, output kept by the authors). On t01 the MCP arm was more expensive because it reproduced the crash with the tools before fixing it.
 
 Cost per trial (14 trials): agent cost 0.067 to 0.123 USD (mean 0.084). The blind judge costs about 0.004 USD per trial.
 
@@ -47,7 +47,7 @@ harness/box/           scripts that run on the build box (targets, workspace, ag
 harness/box/skills*/   qnx-mcp skill files: skills/ for arm B (phase 2), skills-c/ for arm C (v0.2.1)
 harness/lp_report.py   phase 3 tables (pass counts, medians with ranges, intervals, paired differences, arm C tool use)
 results/validation/    oracle logs: each seeded bug fails, each reference fix passes
-results/<run>/         per-trial transcript, diff, oracle log, metrics; summary.md
+results/<run>/         summary.md (the per-trial directories are not in this repository)
 evidence/              Bedrock check and the black-box QNX probes used to design the tasks
 ```
 

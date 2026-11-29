@@ -4,6 +4,8 @@
 
 Build, run and debug on QNX 8.0 through 21 typed tools. The coding agent gets no target shell tool. On managed QEMU guests, programs still run as root by default. Set `QNX_MCP_RUN_AS` for non-root program runs. This is not a sandbox.
 
+QNX OS 8.0 | target: x86_64 QEMU image (QNX OS 8.0.0, built by mkqnximage) | toolchain: QNX SDP 8.0 (qcc with gcc 12.2.0, `ntox86_64-gdb` 14.2)
+
 In 50 timed-out runs of a hanging program, plain SSH left 50 processes and qnx-mcp left none. In 40 stale-core cases, gdb warned each time, then printed 30 unreadable stacks and 10 with the wrong function names. qnx-mcp refused all 40. Both arms of the agent study fixed 80 of 80 seeded bugs. The no-shell arm needed more turns ([What the study shows](#what-the-study-shows)).
 
 [Quickstart](#quickstart) | [Run the proof tests](docs/PROOF_TESTS.md) | [Security model](#security-model)
@@ -14,9 +16,19 @@ The reported live runs used QNX 8.0 x86_64 in QEMU, as root and with non-root pr
 
 ![The agent talks MCP to qnx-mcp on the build host, which builds with the QNX SDP and reaches the QNX OS 8.0 QEMU target over ssh](codelab/img/overview.png)
 
-* Demo video: [qnx-mcp: a QNX 8.0 target for AI coding agents](https://youtu.be/D49Cq9S1k0Y)
+* Demo video: [qnx-mcp: 50 stuck tests on QNX 8.0, none left behind](https://youtu.be/rCrVUkZvt9k)
 * Step-by-step codelab: [Give your AI coding agent a QNX target](https://nikhil-qnx-codelabs.pages.dev/qnx-mcp-agent-target/)
 * Design notes: [docs/DESIGN.md](docs/DESIGN.md). Test logs and target observations: [docs/evidence](docs/evidence).
+
+## Where QNX shows
+
+Each item names the file and function that touches QNX, and the output that shows it. The hosted CI runs only the offline tests, so the output from the QNX target is in `docs/evidence`.
+
+* QNX toolchain calls: `build` in [src/qnx_mcp/sdk.py](src/qnx_mcp/sdk.py) runs `qcc` (and make or cmake with the SDP). `runner_binary` compiles the target-side helper with `qcc -V<variant>`. `target_create` runs `mkqnximage` (see `_mkqnximage` in [src/qnx_mcp/target.py](src/qnx_mcp/target.py)). Output: the `build` calls in [docs/evidence/test-run.log](docs/evidence/test-run.log) and the toolchain versions in [docs/evidence/versions.txt](docs/evidence/versions.txt).
+* procfs and `DCMD_PROC_*`: the helper [src/qnx_mcp/runner/qnx-mcp-run.c](src/qnx_mcp/runner/qnx-mcp-run.c) opens `/proc/<pid>/ctl` and uses `DCMD_PROC_INFO` in `proc_state`, `DCMD_PROC_SIGNAL` in `proc_signal`, and `/proc/<pid>/exefile` in `read_exefile`. `process_stop` in [src/qnx_mcp/ops.py](src/qnx_mcp/ops.py) drives it. Output: [docs/evidence/v0.2-target-observations.txt](docs/evidence/v0.2-target-observations.txt) and `test_process_stop` in [tests/test_shellfree_e2e.py](tests/test_shellfree_e2e.py).
+* pidin and slog2: `processes` in [src/qnx_mcp/ops.py](src/qnx_mcp/ops.py) runs `pidin` on the target and `parse_pidin` in [src/qnx_mcp/parsers.py](src/qnx_mcp/parsers.py) reads it. `logs` runs `slog2info`. Offline test: `test_pidin_parser` in [tests/test_units.py](tests/test_units.py). The first section of the observations file above compares the `pidin` path column with `DCMD_PROC_MAPDEBUG_BASE`.
+* Core files from dumper: `dumper_register` and `DCMD_DUMPER_NOTIFYEVENT` / `DCMD_DUMPER_GETPATH` in `qnx-mcp-run.c` get the exact core path. `get_crash` in [src/qnx_mcp/crash.py](src/qnx_mcp/crash.py) checks build ID, executable path and pid, and `core_exe_build_id` in `parsers.py` reads the `QNT_LINK_MAP` note. The SDP gdb (`gdb_for` in `target.py`) then prints the backtrace. Output: `"verified": true` and the `core_mismatch` refusal in `docs/evidence/test-run.log`, and the stale-core results in [docs/PROOF_TESTS.md](docs/PROOF_TESTS.md).
+* Tests that run on the QNX target: `test_crash_slice` in `tests/test_slice_e2e.py`, `test_orphan_count` in `tests/test_proof_orphan_count_e2e.py`, `test_stale_core_backtrace` in `tests/test_proof_stale_core_e2e.py`, and `test_crash_is_still_verified_as_run_as` in `tests/test_nonroot_e2e.py`. `scripts/live-tests.sh` runs them in order.
 
 ## Quickstart
 
@@ -79,7 +91,7 @@ python3 -m venv ~/venv-qnx-mcp
 QNX_MCP_ALLOW_TARGETS='dev*' ~/venv-qnx-mcp/bin/qnx-mcp    # MCP over stdio; normally your agent starts it
 ```
 
-The target-side helper is compiled with the SDP's qcc on first use and uploaded to each target; nothing has to be installed on the target.
+The target-side helper is compiled with the SDP's qcc on first use and uploaded to each target; nothing has to be installed on the target by hand.
 
 ## Configure the server
 
@@ -167,7 +179,7 @@ Every run has a wall-clock deadline, capped output (truncation is reported), std
 
 ### Structured system state
 
-`processes` returns every thread with its QNX state (RECEIVE, REPLY, SEND, MUTEX, NANOSLEEP, ...), priority, policy and what it is blocked on; `get_crash` returns every thread's stack and the id of the thread that faulted.
+`processes` returns every thread with its QNX state (RECEIVE, REPLY, SEND, MUTEX, NANOSLEEP, ...), priority, policy and what it is blocked on; `get_crash` lists stacks for up to 64 threads, 16 frames each, and gives the id of the thread that faulted.
 
 ## Example (abridged)
 
@@ -230,7 +242,7 @@ Every tool returns JSON as MCP `structuredContent` (and as text). Success has `o
 | `build` | qcc, make or cmake with the SDP, for `arch` or for the architecture of `target`; `diagnostics[]` (file, line, column, severity, option), `artifacts[]` (arch, loader, build ID, debug info) |
 | `deploy_and_run` | Snapshot, verified upload, one run with deadline and caps; outcome `exited`, `crashed`, `killed`, `timeout`, `stopped` or `exec_failed`. With `remote_binary` (and no `binary`): a program already on the target, below `/tmp` or `/data`, never a shell or a system program |
 | `run_start` / `run_poll` / `run_stop` | Background runs with output cursors (`max_kb` up to 1024), lifetime limit, per-server ownership of run ids; stop goes through the owning runner's control FIFO. `run_start` also takes `remote_binary` |
-| `get_crash` | Verified core, gdb/MI backtrace: faulting frame, first user frame, locals, source lines, every thread's stack. For a `remote_binary` run, `run_id` plus the host build as `binary`; a binary whose build ID differs from the one the core records is refused with `core_mismatch` |
+| `get_crash` | Verified core, gdb/MI backtrace: faulting frame, first user frame, locals, source lines, and stacks for up to 64 threads with 16 frames each. For a `remote_binary` run, `run_id` plus the host build as `binary`; a binary whose build ID differs from the one the core records is refused with `core_mismatch`. Without a build ID the match is not verified (`verified: false`) |
 | `file_put` / `file_get` | One file each way, size and SHA-256 verified; no directory, symlink or symlinked-parent destinations; never replaces a file unless `overwrite` |
 | `file_list` | One target directory, read-only: name, type, size, mode, mtime, symlink target (links are never followed); sorted by name, at most `max_entries` (up to 1000), truncation reported |
 | `processes` | `pidin` as JSON, optionally per thread |
@@ -324,7 +336,7 @@ A program that execs `/system/bin/sleep` when it gets SIGTERM, stopped with `gra
 
 ## SSH-only targets (QNX OS 8.0 AMI)
 
-A target does not have to be a QEMU image that qnx-mcp built. Any QNX 8.0 machine you can log in to over SSH works as a second kind of target, for example QNX's official QNX OS 8.0 AMI on an AWS Graviton instance (aarch64le, user `qnxuser`, several cores). `target_list` and `target_status` show `kind`: `qemu` or `ssh`.
+A target does not have to be a QEMU image that qnx-mcp built. A QNX 8.0 machine you can log in to over SSH can be registered as a second kind of target, for example QNX's official QNX OS 8.0 AMI on an AWS Graviton instance (aarch64le, user `qnxuser`, several cores). `target_list` and `target_status` show `kind`: `qemu` or `ssh`.
 
 Set up, once:
 
@@ -347,7 +359,7 @@ Status: the registration, host key, refusal and architecture logic is covered by
 
 Agents fixed the same bugs with and without a shell on the target. In both arms every fix passed its oracle. The cost was more turns for the agent with qnx-mcp and no shell. The study did not measure what qnx-mcp adds beyond that: typed and bounded calls, crash evidence tied to one build, and no shell on the target. The study used qnx-mcp 0.2.1; 0.3.0 fixed the two gaps it found (listed below).
 
-The evaluation in [eval/](eval) gave agents eight seeded QNX bugs whose fault needs evidence from the target (a buffer overflow, a deadlock across processes, a resource manager whose error shows in slog2, a stack overflow, a hang, a NULL dereference in a worker thread, a CMake cross-build, a file descriptor leak). The protocol is preregistered in [eval/PROTOCOL.md](eval/PROTOCOL.md); tasks, harness, summaries and every trial transcript are in [eval/results/raw.tar.xz](eval/results).
+The evaluation in [eval/](eval) gave agents eight seeded QNX bugs whose fault needs evidence from the target (a buffer overflow, a deadlock across processes, a resource manager whose error shows in slog2, a stack overflow, a hang, a NULL dereference in a worker thread, a CMake cross-build, a file descriptor leak). The protocol is preregistered in [eval/PROTOCOL.md](eval/PROTOCOL.md); tasks, harness and summaries are in [eval/](eval). The trial transcripts are kept by the authors and are not in the repository.
 
 * Arm A: QNX's agent skills and a root shell on the target over SSH.
 * Arm C: the same skills and qnx-mcp 0.2.1. The agent's ssh, scp and sftp were PATH wrappers that refused the target, and every transcript was reviewed. The agents ran as the same Unix user as the harness and kept a shell on the build host for their workspace.
@@ -453,6 +465,8 @@ Cores, logs, run records and binary snapshots stay in the state directory (mode 
 
 ## Tests
 
+Run the commands in the venv from the install section: `source ~/venv-qnx-mcp/bin/activate`.
+
 ```sh
 cd tests
 python -m pytest -q -p no:asyncio test_units.py test_mcp_offline.py test_skill.py test_nonroot.py test_ssh_target.py  # no QNX needed
@@ -471,7 +485,7 @@ On a Linux host with the SDP and a running target, `scripts/live-tests.sh` runs 
 
 Two more live tests set a plain baseline next to qnx-mcp and count the result on a target: leftover processes after timed-out runs, and what is printed when a core and a binary do not match. They skip without `QNX_MCP_E2E_TARGET`; see [docs/PROOF_TESTS.md](docs/PROOF_TESTS.md).
 
-The last full live run (`docs/evidence/test-run.log`) used `scripts/live-tests.sh` on an Ubuntu 22.04 host with QNX SDP 8.0 against a QNX 8.0 x86_64 QEMU target, as root and with `QNX_MCP_E2E_RUN_AS=1000:1000`. Every test passed except `test_cmake_project`, which skips because cmake is not installed there. The end-to-end tests drive the server through an MCP `ClientSession` over stdio.
+The checked-in log of an earlier live run (`docs/evidence/test-run.log`) used `scripts/live-tests.sh` on an Ubuntu 22.04 host with QNX SDP 8.0 against a QNX 8.0 x86_64 QEMU target, as root and with `QNX_MCP_E2E_RUN_AS=1000:1000`. The log shows 92 tests passed, with none failed or skipped. `test_cmake_project` is one of them, and the log shows it ran cmake from `/usr/bin/cmake`. The latest run of the suite, at commit 5085744, passed 432 tests with none failed or skipped: 380 offline tests, 33 that need the SDP, and 19 against the live target. Its log is kept by the authors and is not in the repository. The end-to-end tests drive the server through an MCP `ClientSession` over stdio.
 
 ## Limitations
 
@@ -481,7 +495,7 @@ The last full live run (`docs/evidence/test-run.log`) used `scripts/live-tests.s
 * Root on the target: qnx-mcp logs in to QEMU targets as root (on an SSH-only target it logs in as that target's user, see "SSH-only targets"), and programs run as root unless `QNX_MCP_RUN_AS` is set. All non-root runs share one uid, so one run's program can reach another run's `work` directory and processes (seen on the target). Use disposable development targets.
 * Uploaded programs: `apps/<hash>/<name>` is mode 0755 below 0711 directories, so any local user who knows the content hash can run or read an uploaded program. They cannot list the directories to find it.
 * Core of a non-root run: the runner takes the core (root, 0600) where dumper wrote it and then moves it, so after that the program's user cannot open it (seen on the target). Before that, the user can reach it on images made by `target_create`: dumper writes the core of a user with a home directory into that home's `cores` directory, which the user owns (`/data/home/qnxuser/cores` for uid 1000), and the core of a uid without a home into `/tmp`. A process of that user that is still running could change or replace the core in that window. The runner checks the directories on the core's path and reports this in the run's `core_exposed`; `get_crash` copies it into `provenance.core_exposed` and its evidence. Only a core written to a directory the user cannot reach (dumper's own `-d` directory, `/data/var/dumper`, 0700) is free of it. If the runner cannot take the core, it leaves it where dumper wrote it and says why in `core_move_error`.
-* Not verified: cmake builds (cmake is not installed on the test host), aarch64 targets (only aarch64 cross builds ran), images built with `--secpol`, and real hardware.
+* Not verified: aarch64 targets (only aarch64 cross builds ran), images built with `--secpol`, and real hardware.
 * setsid escapes: A descendant that calls `setsid()` leaves the program's process group and is not killed at the end of a run (`process_stop` may end it afterwards, since its executable is below `/tmp`; tested with a non-root program's escaped child).
 * Races that remain in the v0.2 tools (see the threat model under Security model):
   * `process_stop`: the process can still exec or change between the last check and a signal. The path rules judge the path the process was started with and what it resolves to now, so a symlink replaced after launch, or a hard link to a system program placed below `/tmp`, can mislead them. The creation token is taken by `process_stop` itself, so it does not cover the time since the agent's last `processes` call. Children of the process are not signalled.
@@ -494,7 +508,7 @@ The last full live run (`docs/evidence/test-run.log`) used `scripts/live-tests.s
 * Unique core names: qnx-mcp moves each core into its run's directory right after dumper reports it. Images created by `target_create` (without `--secpol`) also run dumper with sequential names (`-n`). On other images (`core_naming: "fixed"`), a second crash of a program with the same name in the moment between the dump and the move could overwrite the first core; `get_crash` then reports `core_mismatch` (pid check).
 * Background runs are detached from the ssh session that started them but do not survive a target reboot (`run_poll` then reports `lost`; this path is not tested).
 * Managed targets are QEMU x86_64 images created by mkqnximage on a libvirt network. An existing QNX 8.0 machine can be registered over SSH; that path has offline tests and no live AMI or board result. aarch64 QEMU targets and real boards are not supported. Host-side disk use is limited by record and size caps; there is no quota.
-* On the shared test box, 3 of 13 mkqnximage builds reported success but left no `output/disk-qemu`, at times when other agents were running mkqnximage builds; `target_create` now rebuilds once with `--clean` in that case. The cause is not known.
+* On the shared test box, 3 of 13 mkqnximage builds reported success but left no `output/disk-qemu`, at times when other mkqnximage builds were running; `target_create` now rebuilds once with `--clean` in that case. The cause is not known.
 
 ## Licence
 
