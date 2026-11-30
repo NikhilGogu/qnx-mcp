@@ -140,6 +140,8 @@ The server binary is `qnx-mcp` from the venv (`pip install -e .`). Environment v
 
 ## 7. Codelab outline
 
+This is the earlier plan for the codelab. The finished codelab, [codelab/qnx-mcp-agent-target.md](../codelab/qnx-mcp-agent-target.md), is the current text, and its steps and times may differ from this list.
+
 Audience: developers new to QNX who already use a coding agent. About 45 minutes after the licence and SDK installation, which are a separate prerequisite page. Tested on Ubuntu 22.04 with KVM.
 
 1. What you will build (2 min): an agent that boots a QNX 8.0 VM, builds and runs a C program, diagnoses its crash from the core file and verifies the fix.

@@ -2,6 +2,8 @@
 
 [![Offline tests](https://img.shields.io/github/actions/workflow/status/NikhilGogu/qnx-mcp/test.yml?label=offline%20tests)](https://github.com/NikhilGogu/qnx-mcp/actions/workflows/test.yml)
 
+qnx-mcp is a Model Context Protocol (MCP) server for QNX developers who want a coding agent to build, run and debug programs on a QNX OS 8.0 target. It gives the agent 21 typed tools in place of a raw SSH shell. Every run has a deadline and capped output. A crash comes back as a source-level backtrace, and a verified backtrace requires a matching build ID, executable path and pid. It works with Claude Code and Codex. You do not need QNX to try the first steps. On a machine without QNX you can install qnx-mcp, run `qnx-mcp --check`, which names what is missing and how to fix it, and run the 380 offline tests.
+
 Build, run and debug on QNX 8.0 through 21 typed tools. The coding agent gets no target shell tool. On managed QEMU guests, programs still run as root by default. Set `QNX_MCP_RUN_AS` for non-root program runs. This is not a sandbox.
 
 QNX OS 8.0 | target: x86_64 QEMU image (QNX OS 8.0.0, built by mkqnximage) | toolchain: QNX SDP 8.0 (qcc with gcc 12.2.0, `ntox86_64-gdb` 14.2)
@@ -9,8 +11,6 @@ QNX OS 8.0 | target: x86_64 QEMU image (QNX OS 8.0.0, built by mkqnximage) | too
 In 50 timed-out runs of a hanging program, plain SSH left 50 processes and qnx-mcp left none. In 40 stale-core cases, gdb warned each time, then printed 30 unreadable stacks and 10 with the wrong function names. qnx-mcp refused all 40. Both arms of the agent study fixed 80 of 80 seeded bugs. The no-shell arm needed more turns ([What the study shows](#what-the-study-shows)).
 
 [Quickstart](#quickstart) | [Run the proof tests](docs/PROOF_TESTS.md) | [Security model](#security-model)
-
-qnx-mcp is a Model Context Protocol (MCP) server for QNX developers who want a coding agent to build, run and debug programs on a QNX OS 8.0 target. It gives the agent 21 typed tools in place of a raw SSH shell. Every run has a deadline and capped output. A crash comes back as a source-level backtrace, and a verified backtrace requires a matching build ID, executable path and pid. It works with Claude Code and Codex.
 
 The reported live runs used QNX 8.0 x86_64 in QEMU, as root and with non-root program execution. Existing SSH targets can be registered. Registration has offline tests. No live AMI or board result is claimed here.
 
@@ -28,7 +28,7 @@ Each item names the file and function that touches QNX, and the output that show
 * procfs and `DCMD_PROC_*`: the helper [src/qnx_mcp/runner/qnx-mcp-run.c](src/qnx_mcp/runner/qnx-mcp-run.c) opens `/proc/<pid>/ctl` and uses `DCMD_PROC_INFO` in `proc_state`, `DCMD_PROC_SIGNAL` in `proc_signal`, and `/proc/<pid>/exefile` in `read_exefile`. `process_stop` in [src/qnx_mcp/ops.py](src/qnx_mcp/ops.py) drives it. Output: [docs/evidence/v0.2-target-observations.txt](docs/evidence/v0.2-target-observations.txt) and `test_process_stop` in [tests/test_shellfree_e2e.py](tests/test_shellfree_e2e.py).
 * pidin and slog2: `processes` in [src/qnx_mcp/ops.py](src/qnx_mcp/ops.py) runs `pidin` on the target and `parse_pidin` in [src/qnx_mcp/parsers.py](src/qnx_mcp/parsers.py) reads it. `logs` runs `slog2info`. Offline test: `test_pidin_parser` in [tests/test_units.py](tests/test_units.py). The first section of the observations file above compares the `pidin` path column with `DCMD_PROC_MAPDEBUG_BASE`.
 * Core files from dumper: `dumper_register` and `DCMD_DUMPER_NOTIFYEVENT` / `DCMD_DUMPER_GETPATH` in `qnx-mcp-run.c` get the exact core path. `get_crash` in [src/qnx_mcp/crash.py](src/qnx_mcp/crash.py) checks build ID, executable path and pid, and `core_exe_build_id` in `parsers.py` reads the `QNT_LINK_MAP` note. The SDP gdb (`gdb_for` in `target.py`) then prints the backtrace. Output: `"verified": true` and the `core_mismatch` refusal in `docs/evidence/test-run.log`, and the stale-core results in [docs/PROOF_TESTS.md](docs/PROOF_TESTS.md).
-* Tests that run on the QNX target: `test_crash_slice` in `tests/test_slice_e2e.py`, `test_orphan_count` in `tests/test_proof_orphan_count_e2e.py`, `test_stale_core_backtrace` in `tests/test_proof_stale_core_e2e.py`, and `test_crash_is_still_verified_as_run_as` in `tests/test_nonroot_e2e.py`. `scripts/live-tests.sh` runs them in order.
+* Tests that run on the QNX target: `test_crash_slice` in `tests/test_slice_e2e.py`, `test_orphan_count` in `tests/test_proof_orphan_count_e2e.py`, `test_stale_core_backtrace` in `tests/test_proof_stale_core_e2e.py`, and `test_crash_is_still_verified_as_run_as` in `tests/test_nonroot_e2e.py`. `scripts/live-tests.sh` runs `test_crash_slice` and `test_crash_is_still_verified_as_run_as` in order. The two proof tests are not part of it: you run them yourself, as [docs/PROOF_TESTS.md](docs/PROOF_TESTS.md) describes.
 
 ## Quickstart
 
@@ -157,7 +157,7 @@ The test passed the same keys as `-c mcp_servers.qnx.command=...` overrides to `
 
 ## Status and background
 
-Status: v0.3.0 is the last release; `main` is 0.4.0.dev0 ([CHANGELOG.md](CHANGELOG.md)). v0.2 added the tools an agent needs when it has no shell on the target (`file_list`, `process_stop`, and `remote_binary` for `deploy_and_run` and `run_start`), and v0.2.1 fixed the defects found in them; every defect found so far and its fix is in docs/DESIGN.md section 9. v0.3.0 fixes two gaps found in the study under "What the study shows" below: `process_stop` handles services started with a relative path, and `remote_binary` refuses shells and system programs. Test logs, target observations, tool versions and client session transcripts are in [docs/evidence](docs/evidence). Design notes and the security model in detail: [docs/DESIGN.md](docs/DESIGN.md).
+Status: the server on `main` has 21 tools and is version 0.4.0.dev0, not yet released ([CHANGELOG.md](CHANGELOG.md), "Unreleased"). The last tagged release is v0.3.0, which has 19 tools. v0.2 added the tools an agent needs when it has no shell on the target (`file_list`, `process_stop`, and `remote_binary` for `deploy_and_run` and `run_start`), and v0.2.1 fixed the defects found in them; every defect found so far and its fix is in docs/DESIGN.md section 9. v0.3.0 fixes two gaps found in the study under "What the study shows" below: `process_stop` handles services started with a relative path, and `remote_binary` refuses shells and system programs. Test logs, target observations, tool versions and client session transcripts are in [docs/evidence](docs/evidence). Design notes and the security model in detail: [docs/DESIGN.md](docs/DESIGN.md).
 
 Tutorial: the codelab [Give your AI coding agent a QNX target](https://nikhil-qnx-codelabs.pages.dev/qnx-mcp-agent-target/) (about 45 minutes; source in [codelab/](codelab/qnx-mcp-agent-target.md), dry runs in [codelab/DRYRUN.md](codelab/DRYRUN.md)). The agent skill file is [skills/qnx-mcp/SKILL.md](skills/qnx-mcp/SKILL.md).
 
@@ -470,7 +470,7 @@ Run the commands in the venv from the install section: `source ~/venv-qnx-mcp/bi
 ```sh
 cd tests
 python -m pytest -q -p no:asyncio test_units.py test_mcp_offline.py test_skill.py test_nonroot.py test_ssh_target.py  # no QNX needed
-python -m pytest -q -p no:asyncio test_build_sdk.py                                # needs the QNX SDP
+python -m pytest -q -s -p no:asyncio test_build_sdk.py test_boundary_sdk.py       # needs the QNX SDP (the last test in test_boundary_sdk.py also needs a target)
 QNX_MCP_ALLOW_TARGETS='tb,tb[0-9]*' QNX_MCP_E2E_TARGET=tb \
   python -m pytest -q -s -p no:asyncio test_slice_e2e.py test_shellfree_e2e.py     # needs a running target
 QNX_MCP_ALLOW_TARGETS='tb,tb[0-9]*' QNX_MCP_E2E_TARGET=tb QNX_MCP_E2E_CREATE=tb2 \
