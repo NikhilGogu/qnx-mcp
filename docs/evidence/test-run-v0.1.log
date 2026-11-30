@@ -109,7 +109,6 @@ test_slice_e2e.py::test_crash_slice
  "core_path": "/tmp/qnx-mcp/runs/r-1680de50d5cd/crash_demo.core",
  "dumper_core_path": "/data/var/dumper/crash_demo.core",
  "remote_path": "/tmp/qnx-mcp/apps/9216f565e767f4b9/crash_demo",
- "core_ready_ms": 0,
  "group_clean": true,
  "next_step": "call get_crash with target='tb' and run_id='r-1680de50d5cd' for a source-level backtrace"
 }

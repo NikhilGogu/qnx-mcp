@@ -1,12 +1,14 @@
 # Least-privilege study (phase 3), 3 and 4 November 2026
 
+Version tested: qnx-mcp 0.2.1 (commit `249d08a`), which has 19 tools. This is not the current server on main.
+
 Question: can an agent with qnx-mcp and no shell on the target fix the same QNX bugs as an agent with a root shell over SSH?
 
-Design (preregistered in the phase 3 amendment of [PROTOCOL.md](../../PROTOCOL.md), committed before any trial): arm A has the QNX agent skills, Bash on the build box and a root shell on its own QNX 8.0 QEMU target over SSH. Arm C has the same skills plus qnx-mcp v0.2.1 (commit `249d08a`, cloned from GitHub into a frozen copy on the box, [server-snapshot.txt](server-snapshot.txt)) and its v0.2.1 skill file; Bash on the build box stays, but the agent's ssh, scp and sftp refuse every host and its `TARGET.md` says there is no shell access. Same model, prompt, caps (20 min, 80 turns, 1.50 USD) and the eight v2 tasks. Claude Sonnet 5.5 and Claude Haiku 5.5 on Amazon Bedrock, 5 trials per task, arm and model, 160 trials in one randomized paired order (seed 20261107), at most 4 at once.
+Design (preregistered in the phase 3 amendment of [PROTOCOL.md](../../PROTOCOL.md), committed before any trial): arm A has the QNX agent skills, Bash on the build box and a root shell on its own QNX 8.0 QEMU target over SSH. Arm C has the same skills plus qnx-mcp v0.2.1 (commit `249d08a`, cloned from GitHub into a frozen copy on the box) and its v0.2.1 skill file; Bash on the build box stays, but the agent's ssh, scp and sftp refuse every host and its `TARGET.md` says there is no shell access. Same model, prompt, caps (20 min, 80 turns, 1.50 USD) and the eight v2 tasks. Claude Sonnet 5.5 and Claude Haiku 5.5 on Amazon Bedrock, 5 trials per task, arm and model, 160 trials in one randomized paired order (seed 20261107), at most 4 at once.
 
 ## What ran
 
-* Smoke check of arm C ([smoke/](smoke)): qnx-mcp connected with 19 tools, the agent's `ssh <target> uname -a` was refused by the guard, and qnx-mcp's own ssh calls reached only the trial target.
+* Smoke check of arm C (its output is kept by the authors and is not in the repository): qnx-mcp connected with 19 tools, the agent's `ssh <target> uname -a` was refused by the guard, and qnx-mcp's own ssh calls reached only the trial target.
 * Pilot, arm C only, Sonnet 5.5, one trial per task ([pilot/](pilot), [pilot-gaps.md](pilot-gaps.md)): 8/8 oracle, 8/8 root cause. No task was impossible without a shell, so all eight stayed in the study; the limitation found is listed below.
 * Full study ([study/](study), `study/schedule.json`, `study/summary.md`): `eval.py pilot --name least-privilege-2026-11-03/study --tasks v2-01 ... v2-08 --reps 5 --arms AC --models sonnet haiku --seed 20261107 --max-usd 36`. All 160 scheduled trials ran and were scored: no harness error, no trial skipped by the budget guard, no cap hit, every transcript reports the scheduled Bedrock model, every arm C trial used qnx-mcp `249d08a`.
 * Interruptions: none in the study. The controller ran from the creation of the schedule to the last scored trial without a gap in the trial start times. The agent supervising the run was paused by a usage limit while it ran; that did not stop the controller, so no trial was missing, rerun or discarded and no restart was needed.
