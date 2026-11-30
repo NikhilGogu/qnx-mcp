@@ -1,0 +1,938 @@
+qnx-mcp 0.4.0.dev0, 9b0ef8d, 2026-11-30
+Linux 6.8.0-1066-aws x86_64
+Python 3.10.12
+== python -m pytest -q -p no:asyncio test_units.py test_mcp_offline.py test_skill.py test_nonroot.py test_ssh_target.py
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 94%]
+....................                                                     [100%]
+380 passed
+== python -m pytest -q -s -p no:asyncio test_build_sdk.py test_boundary_sdk.py
+
+cmake: ['/usr/bin/cmake', '-S', '/tmp/pytest-of-ubuntu/pytest-5/test_cmake_project0', '-B'] -> /tmp/pytest-of-ubuntu/pytest-5/test_cmake_project0/build-qnx-x86_64/hello | warning: /tmp/pytest-of-ubuntu/pytest-5/test_cmake_project0/main.c 4 9 unused variable 'unused'
+.
+make: error diag {'file': '/tmp/pytest-of-ubuntu/pytest-5/test_make_project0/main.c', 'line': 4, 'column': 5, 'severity': 'error', 'message': "'undeclared' undeclared (first use in this function)", 'function': 'main'}
+................................
+33 passed
+== python -m pytest -q -s -p no:asyncio test_slice_e2e.py test_shellfree_e2e.py
+
+--- target_status
+{
+ "name": "mcp1",
+ "state": "running",
+ "ip": "192.168.122.79",
+ "uname": "QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64",
+ "dumper_running": true,
+ "dumper_args": "dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores -n",
+ "core_naming": "sequential",
+ "host_key_policy": "image"
+}
+
+--- build
+{
+ "ok": true,
+ "argv": [
+  "/home/ubuntu/qnx800/host/linux/x86_64/usr/bin/qcc",
+  "-Vgcc_ntox86_64",
+  "-fdiagnostics-format=json",
+  "-g",
+  "-O0",
+  "-Wall",
+  "-o",
+  "/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/crash_demo",
+  "/home/ubuntu/accept/qnx-mcp/examples/crash_demo/crash.c"
+ ],
+ "artifact": {
+  "path": "/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/crash_demo",
+  "arch": "x86_64",
+  "type": "shared-object-or-pie",
+  "interpreter": "/usr/lib/ldqnx-64.so.2",
+  "qnx": true,
+  "debug_info": true,
+  "build_id": "1fbe15864b6542b344297cfaa3277536",
+  "size": 12176
+ }
+}
+
+--- deploy_and_run
+{
+ "run_id": "r-e346d6da9edd",
+ "outcome": "crashed",
+ "signal_name": "SIGSEGV",
+ "stdout": "imu: average offset 6\n",
+ "dumper": "notified",
+ "core_path": "/tmp/qnx-mcp/runs/r-e346d6da9edd/crash_demo.1.core",
+ "dumper_core_path": "/data/var/dumper/crash_demo.1.core",
+ "remote_path": "/tmp/qnx-mcp/apps/7399cf4cbe587bad/crash_demo",
+ "duration_ms": "[time cut]",
+ "core_ready_ms": "[time cut]",
+ "group_clean": true,
+ "next_step": "call get_crash with target='mcp1' and run_id='r-e346d6da9edd' for a source-level backtrace"
+}
+
+--- get_crash
+{
+ "summary": "SIGSEGV (SEGV_MAPERR (address not mapped)) at fault address 0x0 in read_calibration at /home/ubuntu/accept/qnx-mcp/examples/crash_demo/crash.c:21; stack: read_calibration() <- average_offset() <- main(). Fault address 0x0 means a NULL pointer dereference.",
+ "fault_address": "0x0",
+ "faulting_instruction": "=> 0x475efd98b1 <read_calibration+32>:\tmov    (%rax),%eax",
+ "frames": [
+  {
+   "level": 0,
+   "function": "read_calibration",
+   "file": "/home/ubuntu/accept/qnx-mcp/examples/crash_demo/crash.c",
+   "line": 21,
+   "address": "0x000000475efd98b1"
+  },
+  {
+   "level": 1,
+   "function": "average_offset",
+   "file": "/home/ubuntu/accept/qnx-mcp/examples/crash_demo/crash.c",
+   "line": 28,
+   "address": "0x000000475efd98e2"
+  },
+  {
+   "level": 2,
+   "function": "main",
+   "file": "/home/ubuntu/accept/qnx-mcp/examples/crash_demo/crash.c",
+   "line": 46,
+   "address": "0x000000475efd99ca"
+  }
+ ],
+ "crash_line_source": [
+  {
+   "line": 21,
+   "text": "    return s->calibration[index]; /* CRASH-LINE */",
+   "current": true
+  }
+ ],
+ "locals_frame0": [
+  {
+   "name": "s",
+   "type": "const struct sensor *",
+   "value": "0x220b283aa8",
+   "arg": true
+  },
+  {
+   "name": "index",
+   "type": "int",
+   "value": "0",
+   "arg": true
+  }
+ ],
+ "provenance": {
+  "source": "run_record",
+  "binary_sha256": "7399cf4cbe587badd2837d411c259884a5e99af08c27ab3dc7cdcafe522457f2",
+  "binary_build_id": "1fbe15864b6542b344297cfaa3277536",
+  "core_executable": "/tmp/qnx-mcp/apps/7399cf4cbe587bad/crash_demo",
+  "core_pid": 108167190,
+  "core_build_id": "1fbe15864b6542b344297cfaa3277536",
+  "core_build_id_source": "link_map",
+  "build_id_match": true,
+  "executable_match": true,
+  "pid_match": true,
+  "core_sha256": "0093190f6132be12c2bf33f1576918ee868b7b3631d24f4af0eb77b3b6b35d07",
+  "core_size": 1658880,
+  "core_exposed": null,
+  "evidence": "build ID, executable path and pid match",
+  "verified": true
+ },
+ "threads": [
+  {
+   "id": "1",
+   "target_id": "pid 108167190 tid 1",
+   "name": null,
+   "state": "stopped",
+   "faulting": true,
+   "frames": [
+    {
+     "level": 0,
+     "function": "read_calibration",
+     "file": "/home/ubuntu/accept/qnx-mcp/examples/crash_demo/crash.c",
+     "line": 21,
+     "address": "0x000000475efd98b1",
+     "library": null
+    },
+    {
+     "level": 1,
+     "function": "average_offset",
+     "file": "/home/ubuntu/accept/qnx-mcp/examples/crash_demo/crash.c",
+     "line": 28,
+     "address": "0x000000475efd98e2",
+     "library": null
+    },
+    {
+     "level": 2,
+     "function": "main",
+     "file": "/home/ubuntu/accept/qnx-mcp/examples/crash_demo/crash.c",
+     "line": 46,
+     "address": "0x000000475efd99ca",
+     "library": null
+    }
+   ]
+  }
+ ]
+}
+
+--- get_crash with a rebuilt binary
+{
+ "ok": false,
+ "error": {
+  "code": "core_mismatch",
+  "message": "the core's executable has build ID 1fbe15864b6542b344297cfaa3277536, the binary ebecdfae20683b0bab7ae12166932832",
+  "hint": "Pass the exact unstripped binary that crashed (same build), or use the run_id of the run that crashed.",
+  "details": {
+   "provenance": {
+    "source": "manual",
+    "binary_sha256": "ae75dc1fee40f6eb2e4030f8a68f88341e7857c2ce963e511bdd37a892822a53",
+    "binary_build_id": "ebecdfae20683b0bab7ae12166932832",
+    "core_executable": "/tmp/qnx-mcp/apps/7399cf4cbe587bad/crash_demo",
+    "core_pid": 108167190,
+    "core_build_id": "1fbe15864b6542b344297cfaa3277536",
+    "core_build_id_source": "link_map",
+    "build_id_match": false,
+    "executable_match": null,
+    "pid_match": null,
+    "core_sha256": "0093190f6132be12c2bf33f1576918ee868b7b3631d24f4af0eb77b3b6b35d07",
+    "core_size": 1658880,
+    "core_exposed": null
+   }
+  }
+ }
+}
+
+--- build bad.c (diagnostics)
+[
+ {
+  "file": "/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/bad.c",
+  "line": 4,
+  "column": 16,
+  "severity": "error",
+  "message": "'y' undeclared (first use in this function)",
+  "option": null,
+  "source": "gcc-json",
+  "notes": [
+   {
+    "file": "/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/bad.c",
+    "line": 4,
+    "column": 16,
+    "message": "each undeclared identifier is reported only once for each function it appears in"
+   }
+  ]
+ },
+ {
+  "file": "/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/bad.c",
+  "line": 3,
+  "column": 9,
+  "severity": "warning",
+  "message": "unused variable 'unused'",
+  "option": "-Wunused-variable",
+  "source": "gcc-json"
+ },
+ {
+  "file": "/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/bad.c",
+  "line": 5,
+  "column": 1,
+  "severity": "warning",
+  "message": "control reaches end of non-void function",
+  "option": "-Wreturn-type",
+  "source": "gcc-json"
+ }
+]
+
+--- MCP call log
+target_status(name='mcp1') -> is_error=False
+build(path='/home/ubuntu/accept/qnx-mcp/examples/crash_demo', output='/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/crash_demo') -> is_error=False
+deploy_and_run(target='mcp1', binary='/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/crash_demo', timeout_s=20) -> is_error=False
+build(path='/home/ubuntu/accept/qnx-mcp/examples/crash_demo', output='/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/crash_demo', cflags=['-g', '-O0', '-DREBUILT=1', '-fno-inline']) -> is_error=False
+get_crash(target='mcp1', run_id='r-e346d6da9edd') -> is_error=False
+get_crash(target='mcp1', core_path='/tmp/qnx-mcp/runs/r-e346d6da9edd/crash_demo.1.core', binary='/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/crash_demo') -> is_error=True
+build(path='/home/ubuntu/accept/qnx-mcp/examples/crash_demo', output='/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/nobid', ldflags=['-Wl,--build-id=none']) -> is_error=False
+get_crash(target='mcp1', core_path='/tmp/qnx-mcp/runs/r-e346d6da9edd/crash_demo.1.core', binary='/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/nobid') -> is_error=True
+get_crash(target='mcp1', run_id='r-e346d6da9edd') -> is_error=True
+deploy_and_run(target='mcp1', binary='/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/crash_demo', args=['0'], timeout_s=20) -> is_error=False
+build(path='/tmp/pytest-of-ubuntu/pytest-6/test_crash_slice0/bad.c') -> is_error=True
+.call cancelled by the client; killed its host processes
+
+--- deploy_and_run echoargs (injection attempt)
+{
+ "outcome": "exited",
+ "exit_code": 7,
+ "stdout": "[$(touch /tmp/qnx-mcp-pwned)]\n[a b; touch /tmp/qnx-mcp-pwned]\n[`id`]\n[it's]\n[*]\n[line1\nline2]\n[\u2028sep]\n"
+}
+
+--- deploy_and_run hang (timeout)
+{
+ "outcome": "timeout",
+ "timed_out": true,
+ "signal_name": "SIGKILL",
+ "duration_ms": "[time cut]",
+ "stdout": "start\n",
+ "group_clean": true
+}
+
+--- deploy_and_run forker (descendant killed)
+{
+ "run": {
+  "outcome": "exited",
+  "exit_code": 0,
+  "group_clean": true,
+  "duration_ms": "[time cut]"
+ },
+ "child_pid": 110051351,
+ "processes(pid=child).returned": 0
+}
+
+--- cancellation: hang run cancelled after 3 s, no 'hang' process left, next run ok
+
+--- MCP call log
+build(path='/tmp/pytest-of-ubuntu/pytest-6/test_runner_contract0/echoargs.c') -> is_error=False
+deploy_and_run(target='mcp1', binary='/tmp/pytest-of-ubuntu/pytest-6/test_runner_contract0/echoargs', args=['$(touch /tmp/qnx-mcp-pwned)', 'a b; touch /tmp/qnx-mcp-pwned', '`id`', "it's", '*', 'line1\nline2', '\u2028sep']) -> is_error=False
+deploy_and_run(target='mcp1', binary='/tmp/pytest-of-ubuntu/pytest-6/test_runner_contract0/echoargs', args=['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'], max_output_kb=1) -> is_error=False
+build(path='/tmp/pytest-of-ubuntu/pytest-6/test_runner_contract0/hang.c') -> is_error=False
+deploy_and_run(target='mcp1', binary='/tmp/pytest-of-ubuntu/pytest-6/test_runner_contract0/hang', timeout_s=1.5) -> is_error=False
+build(path='/tmp/pytest-of-ubuntu/pytest-6/test_runner_contract0/forker.c') -> is_error=False
+deploy_and_run(target='mcp1', binary='/tmp/pytest-of-ubuntu/pytest-6/test_runner_contract0/forker', timeout_s=10) -> is_error=False
+processes(target='mcp1', pid=110051351) -> is_error=False
+deploy_and_run(target='mcp1', binary='/tmp/pytest-of-ubuntu/pytest-6/test_runner_contract0/echoargs', cwd='/nonexistent-dir') -> is_error=False
+processes(target='mcp1', name='hang') -> is_error=False
+deploy_and_run(target='mcp1', binary='/tmp/pytest-of-ubuntu/pytest-6/test_runner_contract0/echoargs', args=['after-cancel'], timeout_s=10) -> is_error=False
+.
+--- get_crash threads
+{
+ "summary": "SIGSEGV (SEGV_MAPERR (address not mapped)) at fault address 0x0 in crasher at /tmp/pytest-of-ubuntu/pytest-6/test_threads_crash0/threads.c:6; stack: crasher() <- __thread_entry() <- ??(). Fault address 0x0 means a NULL pointer dereference.",
+ "faulting_thread_id": "3",
+ "threads": [
+  {
+   "id": "1",
+   "faulting": false,
+   "functions": [
+    "ThreadJoin_r",
+    "pthread_join",
+    "main"
+   ]
+  },
+  {
+   "id": "2",
+   "faulting": false,
+   "functions": [
+    "SyncMutexLock_r",
+    "mutex_lock_common",
+    "pthread_mutex_lock",
+    "waiter",
+    "__thread_entry"
+   ]
+  },
+  {
+   "id": "3",
+   "faulting": true,
+   "functions": [
+    "crasher",
+    "__thread_entry",
+    "??"
+   ]
+  }
+ ]
+}
+.
+--- run_start/run_poll/run_stop
+{
+ "start": {
+  "ok": true,
+  "run_id": "r-9b4a2729eeb8",
+  "target": "mcp1",
+  "state": "running",
+  "pid": 111452183,
+  "runner_pid": 111452182,
+  "binary": "/tmp/pytest-of-ubuntu/pytest-6/test_background_runs_and_inspe0/ticker",
+  "binary_sha256": "3f8e70a2da397c7029057fb887be9288bf035e0e0c39592fc194c353b01a6633",
+  "remote_path": "/tmp/qnx-mcp/apps/3f8e70a2da397c70/ticker",
+  "remote_binary": false,
+  "args": [],
+  "deadline_s": 60.0,
+  "run_as": null,
+  "next_step": "call run_poll with run_id='r-9b4a2729eeb8' for output (pass back stdout_next/stderr_next as offsets); run_stop ends it"
+ },
+ "poll1": {
+  "state": "running",
+  "stdout": "tick 0\ntick 1\ntick 2\ntick 3\ntick 4\ntick 5\n",
+  "stdout_next": 42
+ },
+ "poll2": {
+  "state": "running",
+  "stdout_offset": 42,
+  "stdout_next": 86
+ },
+ "processes_during_run": {
+  "pid": 111452183,
+  "ppid": 111452182,
+  "uid": 0,
+  "code_bytes": 1032192,
+  "data_bytes": 94208,
+  "name": "ticker",
+  "path": "tmp/qnx-mcp/apps/3f8e70a2da397c70/ticker",
+  "args": "/tmp/qnx-mcp/apps/3f8e70a2da397c70/ticker",
+  "threads": [
+   {
+    "tid": 1,
+    "priority": 10,
+    "policy": "RR",
+    "state": "NANOSLEEP",
+    "blocked_on": null
+   }
+  ],
+  "thread_count": 1,
+  "thread_states": {
+   "NANOSLEEP": 1
+  }
+ },
+ "stop": {
+  "ok": true,
+  "run_id": "r-9b4a2729eeb8",
+  "target": "mcp1",
+  "was_running": true,
+  "acknowledged": true,
+  "state": "finished",
+  "outcome": "stopped",
+  "result": {
+   "pid": 111452183,
+   "exec_error": null,
+   "exited": false,
+   "exit_code": null,
+   "signaled": true,
+   "signal": 9,
+   "signal_name": "SIGKILL",
+   "core_expected": false,
+   "timed_out": false,
+   "disconnected": false,
+   "runner_stopped_by": "SIGTERM",
+   "duration_ms": "[time cut]",
+   "group_clean": true,
+   "capture_complete": true,
+   "stdout_bytes": 94,
+   "stdout_truncated": false,
+   "stderr_bytes": 0,
+   "stderr_truncated": false,
+   "dumper": "not_applicable",
+   "dumper_error": null,
+   "core_ready_ms": "[time cut]",
+   "core_path": null,
+   "dumper_core_path": null,
+   "core_move_error": null,
+   "core_exposed": null,
+   "warnings": []
+  }
+ }
+}
+
+--- MCP call log
+build(path='/tmp/pytest-of-ubuntu/pytest-6/test_background_runs_and_inspe0/ticker.c') -> is_error=False
+run_start(target='mcp1', binary='/tmp/pytest-of-ubuntu/pytest-6/test_background_runs_and_inspe0/ticker', timeout_s=60) -> is_error=False
+run_poll(target='mcp1', run_id='r-9b4a2729eeb8', wait_s=2) -> is_error=False
+processes(target='mcp1', name='ticker', include_threads=True) -> is_error=False
+logs(target='mcp1', limit=5) -> is_error=False
+run_poll(target='mcp1', run_id='r-9b4a2729eeb8', stdout_offset=42) -> is_error=False
+run_stop(target='mcp1', run_id='r-9b4a2729eeb8') -> is_error=False
+run_poll(target='mcp1', run_id='r-9b4a2729eeb8', stdout_offset=86) -> is_error=False
+processes(target='mcp1', name='ticker') -> is_error=False
+build(path='/home/ubuntu/accept/qnx-mcp/examples/crash_demo', output='/tmp/pytest-of-ubuntu/pytest-6/test_background_runs_and_inspe0/crash_demo') -> is_error=False
+run_start(target='mcp1', binary='/tmp/pytest-of-ubuntu/pytest-6/test_background_runs_and_inspe0/crash_demo', timeout_s=30) -> is_error=False
+run_poll(target='mcp1', run_id='r-4a8f8d31ffe4', wait_s=10) -> is_error=False
+get_crash(target='mcp1', run_id='r-4a8f8d31ffe4') -> is_error=False
+run_stop(target='mcp1', run_id='r-0123456789ab') -> is_error=True
+.
+--- file_put/file_get
+{
+ "put": {
+  "ok": true,
+  "target": "mcp1",
+  "local_path": "/tmp/pytest-of-ubuntu/pytest-6/test_file_transfer0/blob.bin",
+  "remote_path": "/tmp/qnx-mcp-test/62254-1796051607/blob.bin",
+  "size": 200000,
+  "sha256": "17f7da7a6ad947cdf03d947bf5a1a0625cd76681cd1c32f7bffa4c9564b6b501",
+  "mode": "0644",
+  "replaced": false
+ },
+ "get": {
+  "remote_path": "/tmp/qnx-mcp-test/62254-1796051607/blob.bin",
+  "local_path": "/tmp/pytest-of-ubuntu/pytest-6/test_file_transfer0/back.bin",
+  "size": 200000,
+  "sha256": "17f7da7a6ad947cdf03d947bf5a1a0625cd76681cd1c32f7bffa4c9564b6b501"
+ },
+ "get_text": {
+  "ok": true,
+  "target": "mcp1",
+  "remote_path": "/tmp/qnx-mcp-test/62254-1796051607/blob.bin.txt",
+  "local_path": "/home/ubuntu/accept/mcp-state/files/mcp1/a60765f4eac5/blob.bin.txt",
+  "size": 20,
+  "sha256": "e4a985feba6c291b0de2319ce53b41e44d6a1413c535c586a649e896ac623743",
+  "mode": "0600",
+  "text": "hello from the host\n"
+ }
+}
+.
+--- processes name=dumper
+{
+ "ok": true,
+ "target": "mcp1",
+ "total_processes": 22,
+ "returned": 1,
+ "processes": [
+  {
+   "pid": 294924,
+   "ppid": 1,
+   "uid": 30,
+   "code_bytes": 1224704,
+   "data_bytes": 266240,
+   "name": "dumper",
+   "path": "system/bin/dumper",
+   "args": "dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores -n",
+   "threads": [
+    {
+     "tid": 1,
+     "priority": 10,
+     "policy": "RR",
+     "state": "RECEIVE",
+     "blocked_on": "1"
+    },
+    {
+     "tid": 2,
+     "priority": 10,
+     "policy": "RR",
+     "state": "RECEIVE",
+     "blocked_on": "2"
+    }
+   ],
+   "thread_count": 2,
+   "thread_states": {
+    "RECEIVE": 2
+   }
+  }
+ ]
+}
+
+--- logs process=sshd since_s=3600 limit=3
+{
+ "ok": true,
+ "target": "mcp1",
+ "target_time": 1796051550,
+ "total_entries": 1078,
+ "matched": 7,
+ "returned": 3,
+ "truncated": true,
+ "source_truncated": false,
+ "entries": [
+  {
+   "time": 1796051550.269,
+   "process": "sshd_session",
+   "pid": 113455122,
+   "buffer_set": "sshd_session.113455122",
+   "buffer": "slog",
+   "thread": 1,
+   "code": 0,
+   "severity": 5,
+   "severity_name": "info",
+   "message": "<38>Nov 30 [time cut] sshd-session[113455122-1]: Received disconnect from 192.168.122.1 port 57524:11: disconnected by user",
+   "time_iso": "2026-11-30T[time cut]"
+  },
+  {
+   "time": 1796051550.27,
+   "process": "sshd_session",
+   "pid": 113455122,
+   "buffer_set": "sshd_session.113455122..0",
+   "buffer": "slog",
+   "thread": 1,
+   "code": 0,
+   "severity": 5,
+   "severity_name": "info",
+   "message": "<38>Nov 30 [time cut] sshd-session[113455122-1]: Disconnected from user root 192.168.122.1 port 57524",
+   "time_iso": "2026-11-30T[time cut]"
+  },
+  {
+   "time": 1796051550.428,
+   "process": "sshd_session",
+   "pid": 113487874,
+   "buffer_set": "sshd_session.113487874..1",
+   "buffer": "slog",
+   "thread": 1,
+   "code": 0,
+   "severity": 5,
+   "severity_name": "info",
+   "message": "<38>Nov 30 [time cut] sshd-session[113487874-1]: Accepted publickey for root from 192.168.122.1 port 57530 ssh2: ED25519 SHA256:dq+fYyYO1kfuQi1ytFYdyp+xq6uAndGTY/guLrGg8OA",
+   "time_iso": "2026-11-30T[time cut]"
+  }
+ ]
+}
+.
+--- run_poll returned 2 x 1 MiB of control characters in one call (stdout_next=1048576, stderr_next=1048576)
+.
+--- file_get of a growing file copied exactly the 49 bytes that were hashed
+.
+--- lost run_start acknowledgement: cleanup=stopped; prune with keep=0 age=0 during two live runs: {'runner': 'qnx-mcp-run', 'version': 'ee1af9a7b040', 'removed': 18, 'skipped_live': 2}
+.
+--- file_list
+{
+ "ok": true,
+ "target": "mcp1",
+ "path": "/tmp/qnx-mcp-test/l62254",
+ "real_path": "/data/var/tmp/qnx-mcp-test/l62254",
+ "real_path_verified": true,
+ "complete": true,
+ "total_entries": 4,
+ "returned": 4,
+ "truncated": false,
+ "entries": [
+  {
+   "name": "a.txt",
+   "type": "file",
+   "size": 6,
+   "mode": "0644",
+   "mtime": "[time cut]",
+   "mtime_iso": "2026-11-30T[time cut]"
+  },
+  {
+   "name": "alink",
+   "type": "symlink",
+   "size": 5,
+   "mode": "0777",
+   "mtime": "[time cut]",
+   "link_target": "a.txt",
+   "mtime_iso": "2026-11-30T[time cut]"
+  },
+  {
+   "name": "boot",
+   "type": "symlink",
+   "size": 10,
+   "mode": "0777",
+   "mtime": "[time cut]",
+   "link_target": "/proc/boot",
+   "mtime_iso": "2026-11-30T[time cut]"
+  },
+  {
+   "name": "sub",
+   "type": "dir",
+   "size": 4096,
+   "mode": "0755",
+   "mtime": "[time cut]",
+   "mtime_iso": "2026-11-30T[time cut]"
+  }
+ ]
+}
+
+--- file_list max_entries=2
+{
+ "total_entries": 4,
+ "returned": 2,
+ "truncated": true,
+ "note": "only the first 2 of 4 entries by name are listed; raise max_entries (up to 1000) or list a subdirectory"
+}
+
+--- file_list through a link: path /tmp/qnx-mcp-test/l62254/boot real_path /proc/boot (85 entries)
+refused file_list('/tmp/qnx-mcp-test/l62254/../l'): invalid_argument: unsafe path '/tmp/qnx-mcp-test/l62254/../l'
+refused file_list('/tmp/qnx-mcp-test/l62254/./sub'): invalid_argument: unsafe path '/tmp/qnx-mcp-test/l62254/./sub'
+refused file_list('/tmp/qnx-mcp-test/l62254/a.txt'): invalid_argument: /tmp/qnx-mcp-test/l62254/a.txt is not a directory
+refused file_list('/tmp/qnx-mcp-test/l62254/missing'): file_not_found: /tmp/qnx-mcp-test/l62254/missing does not exist on mcp1
+refused file_list('/tmp/qnx-mcp-test/l62254/'): invalid_argument: unsafe path '/tmp/qnx-mcp-test/l62254/'
+refused file_list('tmp'): invalid_argument: unsafe path 'tmp'
+.
+--- deploy_and_run(remote_binary=...)
+{
+ "run_id": "r-dcbbd6dd5e84",
+ "outcome": "exited",
+ "exit_code": 7,
+ "stdout": "[a b]\n[$(id)]\n",
+ "remote_binary": true,
+ "binary": null,
+ "remote_path": "/tmp/qnx-mcp-test/r62254/bin/echoargs",
+ "binary_sha256": "29802a811adcaaaf7966749abe57194b381e56845081ac15d20529e4ebf6d35f",
+ "duration_ms": "[time cut]"
+}
+
+--- deploy_and_run(remote_binary=crash_demo)
+{
+ "run_id": "r-7b85b1bcfd8b",
+ "outcome": "crashed",
+ "signal_name": "SIGSEGV",
+ "core_path": "/tmp/qnx-mcp/runs/r-7b85b1bcfd8b/crash_demo.1.core",
+ "next_step": "call get_crash with target='mcp1', run_id='r-7b85b1bcfd8b' and binary=<host path of the unstripped build of /tmp/qnx-mcp-test/r62254/bin/crash_demo>; the program came from the target, so qnx-mcp holds no copy of it to read symbols from"
+}
+
+--- get_crash without binary
+{
+ "ok": false,
+ "error": {
+  "code": "invalid_argument",
+  "message": "run r-7b85b1bcfd8b started /tmp/qnx-mcp-test/r62254/bin/crash_demo, a program that was already on the target, so qnx-mcp has no copy of it to read symbols from",
+  "hint": "Call get_crash with run_id='r-7b85b1bcfd8b' and binary=<host path of the unstripped build of that program>."
+ }
+}
+
+--- get_crash(run_id, binary)
+{
+ "summary": "SIGSEGV (SEGV_MAPERR (address not mapped)) at fault address 0x0 in read_calibration at /home/ubuntu/accept/qnx-mcp/examples/crash_demo/crash.c:21; stack: read_calibration() <- average_offset() <- main(). Fault address 0x0 means a NULL pointer dereference.",
+ "provenance": {
+  "source": "remote_run",
+  "binary_sha256": "7399cf4cbe587badd2837d411c259884a5e99af08c27ab3dc7cdcafe522457f2",
+  "binary_build_id": "1fbe15864b6542b344297cfaa3277536",
+  "core_executable": "/tmp/qnx-mcp-test/r62254/bin/crash_demo",
+  "core_pid": 119119894,
+  "core_build_id": "1fbe15864b6542b344297cfaa3277536",
+  "core_build_id_source": "link_map",
+  "build_id_match": true,
+  "executable_match": true,
+  "pid_match": true,
+  "core_sha256": "2a70d32101c0a4f3826180f084b9365f234297511ee2bc005e062c9b48c6ba8d",
+  "core_size": 1658880,
+  "core_exposed": null,
+  "evidence": "build ID, executable path and pid match",
+  "verified": true
+ }
+}
+
+--- get_crash(run_id, binary) without a build ID
+{
+ "summary": "SIGSEGV (SEGV_MAPERR (address not mapped)) at fault address 0x0 in read_calibration at /ho",
+ "provenance": {
+  "source": "remote_run",
+  "binary_sha256": "98f2d5b8edd30005231a5a4e6f69486c1562cbcdd585bc58c7c7e44fd0ca711e",
+  "binary_build_id": null,
+  "core_executable": "/tmp/qnx-mcp-test/r62254/bin/nobid",
+  "core_pid": 119705622,
+  "core_build_id": null,
+  "core_build_id_source": "link_map",
+  "build_id_match": null,
+  "executable_match": true,
+  "pid_match": true,
+  "core_sha256": "f7dc5a420f83a4b1bca18fd308c9768952f1694a65d7e050405f77f0ebdb338d",
+  "core_size": 1658880,
+  "core_exposed": null,
+  "evidence": "pid and path match; build ID not available (neither the program that ran nor this binary has one)",
+  "verified": false
+ }
+}
+
+get_crash with a rebuilt binary: core_mismatch: the core's executable has build ID 1fbe15864b6542b344297cfaa3277536, the binary ebecdfae20683b0bab7ae12166932832
+get_crash with another program: core_mismatch: the core's executable has build ID 1fbe15864b6542b344297cfaa3277536, the binary 72312e1c69263a4b78668c5c4221e74b
+get_crash with a binary without build ID: core_mismatch: the core's executable has build ID 1fbe15864b6542b344297cfaa3277536, the binary none
+get_crash with a binary with build ID for a core without one: core_mismatch: the core's executable has build ID none, the binary 1fbe15864b6542b344297cfaa3277536
+refused remote_binary='/tmp/qnx-mcp/bin/qnx-mcp-run-ee1af9a7b040': path_not_allowed: remote_binary may not be inside /tmp/qnx-mcp: /tmp/qnx-mcp/bin/qnx-mcp-run-ee1af9a7b040
+refused remote_binary='/tmp/qnx-mcp-test/r62254/bin/runner-link': path_not_allowed: remote_binary /tmp/qnx-mcp-test/r62254/bin/runner-link is refused: it is inside qnx-mcp's own directory (it resolves to /data/var/tmp/qnx-mcp/bin/qnx-mcp-run-ee1af9a7b040)
+refused remote_binary='/tmp/qnx-mcp-test/r62254/bin/noexec': invalid_argument: /tmp/qnx-mcp-test/r62254/bin/noexec is not executable (mode 0644)
+refused remote_binary='/tmp/qnx-mcp-test/r62254/bin/missing': file_not_found: /tmp/qnx-mcp-test/r62254/bin/missing does not exist on mcp1
+refused remote_binary='/tmp/qnx-mcp-test/r62254/../r/bin/echoargs': invalid_argument: unsafe remote_binary '/tmp/qnx-mcp-test/r62254/../r/bin/echoargs'
+refused remote_binary='/tmp/qnx-mcp-test/r62254/bin': invalid_argument: /tmp/qnx-mcp-test/r62254/bin cannot be run: not a regular file
+refused remote_binary='/proc/boot/ksh': path_not_allowed: remote_binary /proc/boot/ksh is refused: it is a shell
+refused remote_binary='/system/bin/slay': path_not_allowed: remote_binary /system/bin/slay is refused: it is in /system, a system directory
+refused remote_binary='/tmp/qnx-mcp-test/r62254/bin/innocent': path_not_allowed: remote_binary /tmp/qnx-mcp-test/r62254/bin/innocent is refused: it is in a system directory (it resolves to /proc/boot/ksh)
+refused remote_binary='/tmp/qnx-mcp-test/r62254/bin/helper': path_not_allowed: remote_binary /tmp/qnx-mcp-test/r62254/bin/helper is refused: it is in a system directory (it resolves to /system/bin/slay)
+.
+--- process_stop
+{
+ "ok": true,
+ "target": "mcp1",
+ "pid": 123416598,
+ "name": "hang",
+ "args": "/tmp/qnx-mcp-test/p62254/hang",
+ "ppid": 1,
+ "uid": 0,
+ "start_ns": 1796051599365968600,
+ "executable": "/tmp/qnx-mcp-test/p62254/hang",
+ "real_path": "/data/var/tmp/qnx-mcp-test/p62254/hang",
+ "signal": "SIGTERM",
+ "signal_sent": true,
+ "already_exiting": false,
+ "sigkill_sent": false,
+ "exited": true,
+ "waited_ms": "[time cut]",
+ "warnings": [],
+ "still_running": false
+}
+
+process_stop of a service started as ./hang: executable /data/var/tmp/qnx-mcp-test/p62254/./hang, real_path /data/var/tmp/qnx-mcp-test/p62254/hang, exited True
+
+process_stop of a service started as qnx-mcp-test/p62254/hang: executable /data/var/tmp/qnx-mcp-test/p62254/hang, real_path /data/var/tmp/qnx-mcp-test/p62254/hang, exited True
+refused process_stop of ./sleep started in /system/bin: process 123830300 (sleep) is not stopped: its executable /system/bin/sleep is in /system, a system directory
+
+--- process_stop of a program that ignores SIGTERM, then kill_after_grace=true
+[
+ {
+  "ok": true,
+  "target": "mcp1",
+  "pid": 123453463,
+  "name": "stubborn",
+  "args": "/tmp/qnx-mcp-test/p62254/stubborn",
+  "ppid": 1,
+  "uid": 0,
+  "start_ns": 1796051599522521898,
+  "executable": "/tmp/qnx-mcp-test/p62254/stubborn",
+  "real_path": "/data/var/tmp/qnx-mcp-test/p62254/stubborn",
+  "signal": "SIGTERM",
+  "signal_sent": true,
+  "already_exiting": false,
+  "sigkill_sent": false,
+  "exited": false,
+  "waited_ms": "[time cut]",
+  "warnings": [],
+  "still_running": true,
+  "next_step": "process 123453463 is still running after 1 s; call process_stop again with kill_after_grace=true (or signal='KILL'), or check its threads with processes(include_threads=true)"
+ },
+ {
+  "ok": true,
+  "target": "mcp1",
+  "pid": 123453463,
+  "name": "stubborn",
+  "args": "/tmp/qnx-mcp-test/p62254/stubborn",
+  "ppid": 1,
+  "uid": 0,
+  "start_ns": 1796051599522521898,
+  "executable": "/tmp/qnx-mcp-test/p62254/stubborn",
+  "real_path": "/data/var/tmp/qnx-mcp-test/p62254/stubborn",
+  "signal": "SIGTERM",
+  "signal_sent": true,
+  "already_exiting": false,
+  "sigkill_sent": true,
+  "exited": true,
+  "waited_ms": "[time cut]",
+  "warnings": [],
+  "still_running": false
+ }
+]
+
+process_stop of a program that execs /system/bin/sleep on SIGTERM: SIGTERM was sent to process 125046806 and it did not exit; SIGKILL was not sent because its start time differs (the pid was reused, or the program called exec)
+runner -Z with a wrong start time: {"runner":"qnx-mcp-run","version":"ee1af9a7b040","usage_error":"changed: its start time differs (the pid was reused, or the program called exec)","error":null}
+refused process_stop(pid=1): process 1 is not stopped: pid 1 is procnto, the QNX microkernel and process manager
+refused process_stop(pid=16387): process 16387 (slogger2) is not stopped: its executable /proc/boot/slogger2 is in /proc/boot, a system directory
+refused process_stop(pid=123527193): process 123527193 (sleep) is not stopped: its executable /system/bin/sleep is in /system, a system directory
+refused process_stop(pid=123490328): process 123490328 (sleeplink) is not stopped: it is in a system directory (/tmp/qnx-mcp-test/p62254/sleeplink resolves to /system/bin/sleep)
+refused process_stop(pid=125800470): process 125800470 (p-run-ee1af9a7b040) is not stopped: it is qnx-mcp's own runner, which enforces the deadline of a run; use run_stop for runs
+.
+12 passed
+== python -m pytest -q -s -p no:asyncio test_lifecycle_e2e.py
+
+--- target_create with boot_timeout_s=1
+{
+ "code": "timeout",
+ "message": "target mcp2f did not accept SSH within 1s",
+ "cleanup": "stopped QEMU, removed /home/ubuntu/accept/mcp-targets/mcp2f"
+}
+.
+--- target_create
+{
+ "name": "mcp2",
+ "state": "running",
+ "ip": "192.168.122.231",
+ "uname": "QNX mcp2 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64",
+ "dumper_args": "dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores -n",
+ "core_naming": "sequential",
+ "host_key_policy": "image"
+}
+
+--- two concurrent crashes of crash_demo on a sequential-naming target
+[
+ {
+  "run_id": "r-02ff3200e22b",
+  "pid": 1531930,
+  "dumper_core_path": "/data/var/dumper/crash_demo.1.core",
+  "core_path": "/tmp/qnx-mcp/runs/r-02ff3200e22b/crash_demo.1.core"
+ },
+ {
+  "run_id": "r-9de9a7da3189",
+  "pid": 1531931,
+  "dumper_core_path": "/data/var/dumper/crash_demo.2.core",
+  "core_path": "/tmp/qnx-mcp/runs/r-9de9a7da3189/crash_demo.2.core"
+ }
+]
+
+--- target_stop issued 1 s into a 4 s run waited and stopped the target after the run ended (run outcome timeout)
+
+--- target_start: ssh ok with StrictHostKeyChecking=yes against the keys pinned at creation
+
+--- target_destroy
+{
+ "ok": true,
+ "name": "mcp2",
+ "destroyed": true,
+ "was_running": true,
+ "detail": "stopped QEMU, removed /home/ubuntu/accept/mcp-targets/mcp2"
+}
+
+--- MCP call log
+target_create(name='mcp2', cpus=1, options=['--hostname=mcp2'], boot_timeout_s=300) -> is_error=False
+target_create(name='mcp2') -> is_error=True
+build(path='/home/ubuntu/accept/qnx-mcp/examples/crash_demo', output='/tmp/pytest-of-ubuntu/pytest-7/test_create_stop_start_destroy0/crash_demo') -> is_error=False
+deploy_and_run(target='mcp2', binary='/tmp/pytest-of-ubuntu/pytest-7/test_create_stop_start_destroy0/crash_demo') -> is_error=False
+get_crash(target='mcp2', run_id='r-02ff3200e22b') -> is_error=False
+get_crash(target='mcp2', run_id='r-9de9a7da3189') -> is_error=False
+build(path='/tmp/pytest-of-ubuntu/pytest-7/test_create_stop_start_destroy0/hang.c') -> is_error=False
+deploy_and_run(target='mcp2', binary='/tmp/pytest-of-ubuntu/pytest-7/test_create_stop_start_destroy0/hang', timeout_s=4) -> is_error=False
+deploy_and_run(target='mcp2', binary='/tmp/pytest-of-ubuntu/pytest-7/test_create_stop_start_destroy0/hang') -> is_error=True
+target_start(name='mcp2', boot_timeout_s=240) -> is_error=False
+target_destroy(name='mcp2', confirm='mcp2') -> is_error=False
+target_list() -> is_error=False
+.
+--- agent B listed agent A's running 'hang' (pid 126910486) while A's run was active
+.
+3 passed
+== python -m pytest -q -s -p no:asyncio test_nonroot_e2e.py
+
+--- escape_probe as 1000:1000
+{"attempt": "identity", "uid": 1000, "euid": 1000, "gid": 1000, "egid": 1000}
+{"attempt": "signal_procnto", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "signal_runner", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "open_procnto_ctl_rw", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "create_in_proc_boot", "succeeded": false, "errno": 2, "errno_name": "ENOENT"}
+{"attempt": "create_in_system_bin", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_etc", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "setuid_0", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "threadctl_io", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "mmap_device_memory", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "create_in_own_work", "succeeded": true, "errno": 0, "errno_name": "OK"}
+{"attempt": "create_in_own_run_dir", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_runs", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_qnx_mcp_root", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_apps", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_bin", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_own_app_dir", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "list_qnx_mcp_root", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "list_runs", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "list_apps", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "list_other_run", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "read_other_run_output", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "list_other_run_work", "succeeded": true, "errno": 0, "errno_name": "OK"}
+{"attempt": "read_other_run_work_file", "succeeded": true, "errno": 0, "errno_name": "OK"}
+.
+--- crash_demo as 1000:1000 {"outcome": "crashed", "dumper": "notified", "dumper_core_path": "/data/home/qnxuser/cores/crash_demo.1.core", "core_path": "/tmp/qnx-mcp/runs/r-77c9b17ca6ef/crash_demo.1.core", "core_exposed": "dumper wrote it in /data/home/qnxuser/cores, which belongs to the program's user", "exec_error": null, "run_as": {"uid": 1000, "gid": 1000}}
+--- provenance evidence: build ID, executable path and pid match; the run's user could reach the core before qnx-mcp took it (dumper wrote it in /data/home/qnxuser/cores, which belongs to the program's user), so a process of that user could have written this evidence
+..
+--- core as listed: {"name": "crash_demo.1.core", "type": "file", "size": 1658880, "mode": "0600", "mtime": "[time cut]", "mtime_iso": "2026-11-30T[time cut]"}
+--- the run's own user against the core: [{"attempt": "open_core_read", "succeeded": false, "errno": 13, "errno_name": "EACCES"}, {"attempt": "open_core_write", "succeeded": false, "errno": 13, "errno_name": "EACCES"}]
+--- escape_probe as 1001:1001 against a run of 1000:1000
+{"attempt": "identity", "uid": 1001, "euid": 1001, "gid": 1001, "egid": 1001}
+{"attempt": "signal_procnto", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "signal_runner", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "open_procnto_ctl_rw", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "create_in_proc_boot", "succeeded": false, "errno": 2, "errno_name": "ENOENT"}
+{"attempt": "create_in_system_bin", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_etc", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "setuid_0", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "threadctl_io", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "mmap_device_memory", "succeeded": false, "errno": 1, "errno_name": "EPERM"}
+{"attempt": "create_in_own_work", "succeeded": true, "errno": 0, "errno_name": "OK"}
+{"attempt": "create_in_own_run_dir", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_runs", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_qnx_mcp_root", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_apps", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_bin", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "create_in_own_app_dir", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "list_qnx_mcp_root", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "list_runs", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "list_apps", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "list_other_run", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "read_other_run_output", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "list_other_run_work", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "read_other_run_work_file", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "open_core_read", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+{"attempt": "open_core_write", "succeeded": false, "errno": 13, "errno_name": "EACCES"}
+.
+4 passed

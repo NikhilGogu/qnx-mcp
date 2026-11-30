@@ -1,0 +1,23 @@
+$ qnx-mcp --check
+ok    qnx_sdp                   QNX_HOST=/home/ubuntu/qnx800/host/linux/x86_64 QNX_TARGET=/home/ubuntu/qnx800/target/qnx
+ok    tool:qcc                  /home/ubuntu/qnx800/host/linux/x86_64/usr/bin/qcc
+ok    tool:mkqnximage           /home/ubuntu/qnx800/host/common/bin/mkqnximage
+ok    tool:ntox86_64-gdb        /home/ubuntu/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gdb
+ok    tool:ntoaarch64-gdb       /home/ubuntu/qnx800/host/linux/x86_64/usr/bin/ntoaarch64-gdb
+ok    tool:cmake                /usr/bin/cmake
+ok    kvm                       /dev/kvm writable
+ok    tool:qemu-system-x86_64   /usr/bin/qemu-system-x86_64
+ok    tool:ssh                  /usr/bin/ssh
+ok    tool:scp                  /usr/bin/scp
+ok    ssh_key                   /home/ubuntu/.ssh/id_ed25519.pub
+ok    dhcp_leases               /var/lib/libvirt/dnsmasq/virbr0.status
+ok    ssh_hosts                 QNX_MCP_SSH_HOSTS is not set: target_register refuses every machine (QEMU targets are unaffected); target_register needs host_key_fingerprint
+ok    tool:ssh-keygen           /usr/bin/ssh-keygen
+ok    allowlist                 QNX_MCP_ALLOW_TARGETS=mcp*
+ok    targets_dir               /home/ubuntu/accept/mcp-targets
+ok    state_dir                 /home/ubuntu/accept/mcp-state
+ok    remote_binary_roots       /tmp:/data (QNX_MCP_REMOTE_BINARY_ROOTS; shells and /proc/boot, /bin, /sbin, /usr, /system are always refused)
+ok    workspace                 /home/ubuntu/accept/qnx-mcp (QNX_MCP_WORKSPACE is not set: the server's working directory)
+ok    program_identity          agent programs run as root, the login user (QNX_MCP_RUN_AS is not set); on an SSH-only target they run as that target's login user
+environment_check: ok
+(exit status 0)
