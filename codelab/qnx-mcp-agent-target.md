@@ -117,13 +117,18 @@ ok    tool:ssh                  /usr/bin/ssh
 ok    tool:scp                  /usr/bin/scp
 ok    ssh_key                   ~/.ssh/id_ed25519.pub
 ok    dhcp_leases               /var/lib/libvirt/dnsmasq/virbr0.status
+ok    ssh_hosts                 QNX_MCP_SSH_HOSTS is not set: target_register refuses every ...
+ok    tool:ssh-keygen           /usr/bin/ssh-keygen
 ok    allowlist                 QNX_MCP_ALLOW_TARGETS=cl1
 ok    targets_dir               ~/qnx-codelab/targets
+ok    state_dir                 ~/qnx-codelab/state
+ok    remote_binary_roots       /tmp:/data (QNX_MCP_REMOTE_BINARY_ROOTS; shells and ...
 ok    workspace                 ~/qnx-codelab/work
+ok    program_identity          agent programs run as root, the login user (QNX_MCP_RUN_AS is ...
 environment_check: ok
 ```
 
-Each failed check prints a `fix:` line. A `warn` line is optional (for example `cmake`, needed only for CMake projects). If your SDP is not in `~/qnx800`, also set `QNX_MCP_SDP_ENV` to the path of your `qnxsdp-env.sh`.
+Three long lines are cut short above. Each failed check prints a `fix:` line. A `warn` line is optional (for example `cmake`, needed only for CMake projects). If your SDP is not in `~/qnx800`, also set `QNX_MCP_SDP_ENV` to the path of your `qnxsdp-env.sh`.
 
 What the four variables do:
 
@@ -228,7 +233,7 @@ The agent calls `target_create`. qnx-mcp runs `mkqnximage`, QNX's script for bui
  "arch": "x86_64",
  "ram": "1G",
  "cpus": 2,
- "ip": "192.168.122.65",
+ "ip": "192.168.122.5",
  "ssh": "ok",
  "uname": "QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64",
  "host_key_policy": "image",
@@ -334,8 +339,8 @@ Check: the build succeeds and returns one artifact, an x86_64 QNX executable wit
    "interpreter": "/usr/lib/ldqnx-64.so.2",
    "qnx": true,
    "debug_info": true,
-   "build_id": "213027f1047720ef8291093a742b7fbd",
-   "size": 19096
+   "build_id": "0459997042d3da55a150718526c18e1b",
+   "size": 19080
   }
  ]
 }
@@ -375,16 +380,16 @@ First, `file_put` copies the file and verifies its size and SHA-256 on the targe
 ```json
 {
  "ok": true,
- "run_id": "r-40b15d6dfd50",
+ "run_id": "r-ab2312c992e8",
  "outcome": "crashed",
  "signal_name": "SIGSEGV",
- "pid": 1269782,
+ "pid": 1380374,
  "stdout": "",
  "dumper": "notified",
  "dumper_core_path": "/data/var/dumper/sensor.1.core",
- "core_path": "/tmp/qnx-mcp/runs/r-40b15d6dfd50/sensor.1.core",
+ "core_path": "/tmp/qnx-mcp/runs/r-ab2312c992e8/sensor.1.core",
  "group_clean": true,
- "next_step": "call get_crash with target='cl1' and run_id='r-40b15d6dfd50' for a source-level backtrace"
+ "next_step": "call get_crash with target='cl1' and run_id='r-ab2312c992e8' for a source-level backtrace"
 }
 ```
 
@@ -392,14 +397,14 @@ Target timings omitted. Run the example locally for full output.
 
 Finally, `get_crash` with that `run_id` downloads the core file, checks that it belongs to exactly the binary that was deployed (`provenance`), and opens it with the SDP's `ntox86_64-gdb`:
 
-`get_crash(target="cl1", run_id="r-40b15d6dfd50")`
+`get_crash(target="cl1", run_id="r-ab2312c992e8")`
 
 ```json
 {
  "ok": true,
  "summary": "SIGSEGV (SEGV_MAPERR (address not mapped)) at fault address 0x8 in calibrate at sensor.c:71; stack: calibrate() <- process_line() <- read_file() <- main()",
  "fault_address": "0x8",
- "faulting_instruction": "=> 0x504b66fe34 <calibrate+15>:\tmovsd  0x8(%rax),%xmm1",
+ "faulting_instruction": "=> 0x1d776e5e34 <calibrate+15>:\tmovsd  0x8(%rax),%xmm1",
  "faulting_thread_id": "1",
  "frames": [
   {
@@ -415,9 +420,9 @@ Finally, `get_crash` with that `run_id` downloads the core file, checks that it 
    "file": "sensor.c",
    "line": 84,
    "locals": [
-    {"name": "line", "value": "0x24b12559e0 \"gyro_z,31\\n\""},
+    {"name": "line", "value": "0x5a54510a00 \"gyro_z,31\\n\""},
     {"name": "line_no", "value": "7"},
-    {"name": "value", "value": "0x24b12559c0"},
+    {"name": "value", "value": "0x5a545109e0"},
     {"name": "channel", "value": null},
     {"name": "raw", "value": "31"},
     {"name": "cal", "value": "0x0"}
@@ -427,10 +432,10 @@ Finally, `get_crash` with that `run_id` downloads the core file, checks that it 
   {"level": 3, "function": "main", "file": "sensor.c", "line": 145}
  ],
  "provenance": {
-  "core_executable": "/tmp/qnx-mcp/apps/1ca55f384ada262b/sensor",
-  "core_pid": 1269782,
-  "core_build_id": "213027f1047720ef8291093a742b7fbd",
-  "binary_build_id": "213027f1047720ef8291093a742b7fbd",
+  "core_executable": "/tmp/qnx-mcp/apps/b14fbe6ca7a83e1d/sensor",
+  "core_pid": 1380374,
+  "core_build_id": "0459997042d3da55a150718526c18e1b",
+  "binary_build_id": "0459997042d3da55a150718526c18e1b",
   "executable_match": true,
   "pid_match": true,
   "build_id_match": true,
@@ -475,7 +480,7 @@ The agent edits `sensor.c`, calls `build` and `deploy_and_run` again:
 ```json
 {
  "ok": true,
- "run_id": "r-554bb066334a",
+ "run_id": "r-da3814804817",
  "outcome": "exited",
  "exit_code": 0,
  "stdout": "channel  readings   average  unit\naccel_x         4      0.01  m/s2\naccel_y         4      0.00  m/s2\naccel_z         4      9.81  m/s2\nbaro            4   1013.23  hPa\ngyro_z          4      2.69  rad/s\n20 readings from 23 lines\n",
@@ -514,15 +519,15 @@ The agent calls `run_start`, then `run_poll` twice. The second call passes the f
 ```json
 {
  "ok": true,
- "run_id": "r-86a5f3581259",
+ "run_id": "r-346eca9e19bb",
  "state": "running",
- "pid": 1826839,
- "remote_path": "/tmp/qnx-mcp/apps/ddb8e1a4ed0472f2/sensor",
+ "pid": 2019351,
+ "remote_path": "/tmp/qnx-mcp/apps/2b619e321ee69999/sensor",
  "deadline_s": 600
 }
 ```
 
-`run_poll(target="cl1", run_id="r-86a5f3581259", wait_s=1)`
+`run_poll(target="cl1", run_id="r-346eca9e19bb", wait_s=1)`
 
 ```json
 {
@@ -531,20 +536,20 @@ The agent calls `run_start`, then `run_poll` twice. The second call passes the f
  "alive": true,
  "stdout_offset": 0,
  "stdout": "accel_x       0.02 m/s2\naccel_y       0.02 m/s2\naccel_z       9.81 m/s2\ngyro_z        0.54 rad/s\n...",
- "stdout_next": 312
+ "stdout_next": 264
 }
 ```
 
-`run_poll(target="cl1", run_id="r-86a5f3581259", stdout_offset=312, stderr_offset=0, wait_s=5)`
+`run_poll(target="cl1", run_id="r-346eca9e19bb", stdout_offset=264, stderr_offset=0, wait_s=5)`
 
 ```json
 {
  "ok": true,
  "state": "running",
  "alive": true,
- "stdout_offset": 312,
- "stdout": "gyro_z       -0.70 rad/s\nbaro       1013.25 hPa\naccel_x      -0.01 m/s2\naccel_y      -0.01 m/s2\n...",
- "stdout_next": 528
+ "stdout_offset": 264,
+ "stdout": "accel_y       0.01 m/s2\naccel_z       9.82 m/s2\ngyro_z       -0.70 rad/s\nbaro       1013.25 hPa\n...",
+ "stdout_next": 648
 }
 ```
 
@@ -569,22 +574,22 @@ The agent calls `logs` with a process name, a minimum severity and a time window
 ```json
 {
  "ok": true,
- "total_entries": 988,
- "matched": 4,
- "returned": 4,
+ "total_entries": 625,
+ "matched": 6,
+ "returned": 6,
  "entries": [
   {
-   "time_iso": "2026-11-03T17:42:39.151Z",
+   "time_iso": "2026-12-01T23:35:08.386Z",
    "process": "sensor",
-   "pid": 1826839,
+   "pid": 2019351,
    "buffer": "readings",
    "severity_name": "warning",
    "message": "line 12: gyro_z reading 10.71 rad/s is outside +/-8.70"
   },
   {
-   "time_iso": "2026-11-03T17:42:43.171Z",
+   "time_iso": "2026-12-01T23:35:12.406Z",
    "process": "sensor",
-   "pid": 1826839,
+   "pid": 2019351,
    "buffer": "readings",
    "severity_name": "warning",
    "message": "line 12: gyro_z reading 10.71 rad/s is outside +/-8.70"
@@ -593,9 +598,9 @@ The agent calls `logs` with a process name, a minimum severity and a time window
 }
 ```
 
-(two of the four entries shown)
+(two of the six entries shown)
 
-`run_stop(target="cl1", run_id="r-86a5f3581259")`
+`run_stop(target="cl1", run_id="r-346eca9e19bb")`
 
 ```json
 {
@@ -635,32 +640,38 @@ thread states, explain it, and stop it. Do not change the code yet.
 
 The agent builds, calls `run_start` and `run_poll` (the hub printed its first line, which names its threads, and then nothing), then `processes` with `include_threads=true`:
 
-`run_poll(target="cl1", run_id="r-780d355db0fd", wait_s=3)`
+`run_poll(target="cl1", run_id="r-266f62c90236", wait_s=3)`
 
 ```json
 {
  "ok": true,
  "state": "running",
  "alive": true,
- "stdout": "hub: pid 2347031, server thread 2, sampler thread 3, display thread 4\n",
+ "stdout": "hub: pid 2514967, server thread 2, sampler thread 3, display thread 4\n",
  "stdout_next": 70
 }
 ```
 
-`processes(target="cl1", pid=2347031, include_threads=true)`
+`processes(target="cl1", pid=2514967, include_threads=true)`
 
 ```json
 {
  "ok": true,
- "pid": 2347031,
- "name": "hub",
- "threads": [
-  {"tid": 1, "state": "JOIN", "blocked_on": "2"},
-  {"tid": 2, "state": "MUTEX", "blocked_on": "(0x5b069a1008) 2347031-03 #0"},
-  {"tid": 3, "state": "SEND", "blocked_on": "2347031"},
-  {"tid": 4, "state": "REPLY", "blocked_on": "2347031"}
- ],
- "thread_states": {"JOIN": 1, "MUTEX": 1, "SEND": 1, "REPLY": 1}
+ "total_processes": 24,
+ "returned": 1,
+ "processes": [
+  {
+   "pid": 2514967,
+   "name": "hub",
+   "threads": [
+    {"tid": 1, "state": "JOIN", "blocked_on": "2"},
+    {"tid": 2, "state": "MUTEX", "blocked_on": "(0x18fab7a008) 2514967-03 #0"},
+    {"tid": 3, "state": "SEND", "blocked_on": "2514967"},
+    {"tid": 4, "state": "REPLY", "blocked_on": "2514967"}
+   ],
+   "thread_states": {"JOIN": 1, "MUTEX": 1, "SEND": 1, "REPLY": 1}
+  }
+ ]
 }
 ```
 
@@ -688,31 +699,37 @@ states. Then stop it.
 
 Check: the new thread states show the server thread in RECEIVE (idle, waiting for the next request) and the sampler and display threads in NANOSLEEP between their work, and `run_poll` shows `table` lines:
 
-`run_poll(target="cl1", run_id="r-e24670987cf7", wait_s=3)`
+`run_poll(target="cl1", run_id="r-406b6c830519", wait_s=3)`
 
 ```json
 {
  "ok": true,
  "state": "running",
- "stdout": "hub: pid 2977815, server thread 2, sampler thread 3, display thread 4\ntable 0: 0 0 0 0\ntable 1: 101 201 301 401\ntable 1: 101 201 301 401\n...",
- "stdout_next": 1688
+ "stdout": "hub: pid 2973719, server thread 2, sampler thread 3, display thread 4\ntable 1: 101 201 301 401\ntable 1: 101 201 301 401\ntable 1: 101 201 301 401\n...",
+ "stdout_next": 1854
 }
 ```
 
-`processes(target="cl1", pid=2977815, include_threads=true)`
+`processes(target="cl1", pid=2973719, include_threads=true)`
 
 ```json
 {
  "ok": true,
- "pid": 2977815,
- "name": "hub",
- "threads": [
-  {"tid": 1, "state": "JOIN", "blocked_on": "2"},
-  {"tid": 2, "state": "RECEIVE", "blocked_on": "1"},
-  {"tid": 3, "state": "NANOSLEEP", "blocked_on": null},
-  {"tid": 4, "state": "NANOSLEEP", "blocked_on": null}
- ],
- "thread_states": {"JOIN": 1, "RECEIVE": 1, "NANOSLEEP": 2}
+ "total_processes": 24,
+ "returned": 1,
+ "processes": [
+  {
+   "pid": 2973719,
+   "name": "hub",
+   "threads": [
+    {"tid": 1, "state": "JOIN", "blocked_on": "2"},
+    {"tid": 2, "state": "RECEIVE", "blocked_on": "1"},
+    {"tid": 3, "state": "NANOSLEEP", "blocked_on": null},
+    {"tid": 4, "state": "NANOSLEEP", "blocked_on": null}
+   ],
+   "thread_states": {"JOIN": 1, "RECEIVE": 1, "NANOSLEEP": 2}
+  }
+ ]
 }
 ```
 
@@ -766,7 +783,7 @@ target status.
 `target_status(name="cl1")`
 
 ```json
-{"ok": true, "name": "cl1", "state": "running", "ssh": "ok", "qemu_pid": 314985}
+{"ok": true, "name": "cl1", "state": "running", "ssh": "ok", "qemu_pid": 2123}
 ```
 
 The program received one argument containing `;` and a space, tried to open a file with that name, and the target is still running.
