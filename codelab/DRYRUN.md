@@ -1,10 +1,10 @@
 # Dry runs of the codelab
 
-How the codelab was checked, on 3 November 2026. Each pass followed `qnx-mcp-agent-target.md` from the top in a fresh workspace on an Ubuntu 22.04.5 build host with QNX SDP 8.0, QEMU 6.2.0 with KVM and Python 3.10.12. Each pass had its own `CODELAB` directory, venv, targets and state directories, Claude Code config directory, and an allowlist of only `cl1`.
+How the codelab was checked. Passes 0 to 4, on 3 November 2026, each followed `qnx-mcp-agent-target.md` from the top in a fresh workspace on an Ubuntu 22.04.5 build host with QNX SDP 8.0, QEMU 6.2.0 with KVM and Python 3.10.12. Each had its own `CODELAB` directory, venv, targets and state directories, Claude Code config directory, and an allowlist of only `cl1`.
 
 Where the codelab says to ask the agent, the prompt went, as written, to a headless Claude Code 2.1.312 session (model Sonnet 5.5, default effort), one turn per prompt, each turn continuing the previous one, like one interactive session. Permissions allowed the qnx tools, standing in for a reader who answers "Yes, and don't ask again" for them.
 
-Differences from the text, the same in every pass:
+Differences from the text, the same in each of these passes:
 
 * Each pass used its own `CODELAB` directory in place of `~/qnx-codelab`, so passes did not share state.
 * The clone step installed the same commit from a local copy of the repository.
@@ -12,7 +12,7 @@ Differences from the text, the same in every pass:
 * The interactive `claude` start was replaced by the headless turns. The Codex section was not run in a session; its configuration block was checked with `codex mcp list` (Codex CLI 0.160.0), which listed `qnx` as `enabled` with `tool_timeout_sec: 600`.
 * `MCP_TOOL_TIMEOUT` was not set (Claude Code's default).
 
-These passes predate the build-argument allow-list. The codelab's `build` calls pass no compiler or make flags, so the allow-list has nothing to refuse there. No pass was run on the current code.
+These passes predate the build-argument allow-list. The codelab's `build` calls pass no compiler or make flags, so the allow-list has nothing to refuse there. Pass 5, at the end, ran the current code without an agent.
 
 Costs are the `total_cost_usd` of the last turn of each pass (cumulative over the session).
 
@@ -115,7 +115,7 @@ Verdict: every command and prompt ran as written and every Check held, including
 3. Step 7: the agent noticed the table in each run but could not say which lookups would fail (twice it guessed `baro`; in pass 3 it named no channel).
 4. Step 7, Check: compare the agent's details with the text; in two runs it got one wrong (the field at offset 8 in pass 2, the sort order in pass 3).
 
-These changes touch no `bash` block and no prompt: `gen_pass.py` run on that text produces a driver byte for byte identical to `pass3.sh` (`cmp` silent). The outputs shown in the codelab come from pass 1; pass 3 reproduced each of them with its own ids, addresses and times.
+These changes touch no `bash` block and no prompt: `gen_pass.py` run on that text produces a driver byte for byte identical to `pass3.sh` (`cmp` silent). Until pass 5, the outputs shown in the codelab came from pass 1; pass 3 reproduced each of them with its own ids, addresses and times.
 
 One Check was wrong in every pass so far. Step 13 said that `pgrep -af qemu-system | grep qnx-codelab` prints nothing when no QEMU from the codelab is left. qnx-mcp starts QEMU through `mkqnximage --run` in the target's directory, and QEMU's command line holds only relative paths (`-drive file=output/disk-qemu.vmdk ...`), so that check prints nothing even while the target runs. Tested on a temporary development target `cl0` (`~/cl-dev/checktest.sh`): while it ran, the old check printed nothing (`grep` exit 1) and a check by working directory printed `~/cl-dev/targets/cl0`; after `target_destroy` the new check printed nothing. That passes 1 to 3 left no QEMU behind rests on `target_destroy` ("stopped QEMU", checked by qnx-mcp through the pidfd) and on the same check by working directory after pass 3, which found no QEMU under any dry-run directory.
 
@@ -142,6 +142,29 @@ The final text (commit 81a83cf), run by `pass4.sh`, which differs from `pass3.sh
 
 All Checks held, and no fix was needed: pass 4 is a full run of the final text. Bedrock cost of pass 4: $0.50.
 
+## Pass 5: the current code, without an agent
+
+The text and the server at commit 32b3dc0, on 1 December 2026, on a second host: an 8-core x86_64 cloud virtual machine with KVM, Ubuntu 22.04.5, QNX SDP 8.0, QEMU 6.2.0 and Python 3.10.12. `CODELAB` was `~/qnx-codelab` and the target `cl1`, as in the text, and the clone came from GitHub. Every `bash` block ran as written, with `apt install` and `adduser` as in the passes above. No coding agent took part. An MCP client over stdio made the tool calls that the text shows, in its order and with its arguments, and the agent's three code edits were made by hand: the field name on line 71; the table sorted, with a NULL check and a slog2 warning; the lock released before `MsgSend()`. A pause before the slog2 prompt stood in for the reader's turn. This pass checks the commands, the server's outputs and the Checks. It says nothing about what an agent does with them.
+
+| Step | Result |
+|---|---|
+| 2 Before you begin | as in pass 2 |
+| 3 Install | clone at 32b3dc0; `ls` shows `hub` and `sensor`; `--check`: 20 lines `ok`, `environment_check: ok` |
+| 4 Connect | the skill copied; `claude mcp add`, `claude mcp list` and the agent's own answer not run; the server listed 21 tools, and `environment_check` passed |
+| 5 Create a target | `target_create` ok, `running`, `host_key_policy: image`, dumper with `-n`; `target_list` and `target_status` show `cl1` as `running` |
+| 6 Build | 2 errors and 1 warning as objects; after the edit, build ok, `debug_info: true`, build ID |
+| 7 Crash | `file_put` 376 bytes; `outcome: crashed`, SIGSEGV; `get_crash`: `calibrate` at `sensor.c:71`, fault address `0x8`, `line_no` 7 `"gyro_z,31"`, `verified: true` |
+| 8 Fix | `exit_code` 0, `20 readings from 23 lines`; `diff -u` shows the two edits |
+| 9 Service | `run_start`; the second `run_poll` starts at the first one's `stdout_next`; `state: running` |
+| 10 Logs | 6 warnings `line 12: gyro_z reading 10.71 rad/s is outside +/-8.70`; `run_stop` `outcome: stopped` |
+| 11 Hang | only the first line, then nothing; JOIN, MUTEX (`2514967-03`), SEND, REPLY; after the edit: RECEIVE, NANOSLEEP, NANOSLEEP and `table` lines |
+| 12 Safety | `target_not_allowed` for `lab2`; `"/tmp/sensor/samples.csv; reboot"` arrived as one argument, `exit_code` 1, `No such file or directory`; the target still running |
+| 13 Clean up | `target_destroy` ok; `claude mcp remove qnx` not run; `ls` reports that the directory does not exist; the check by working directory printed nothing |
+
+Every Check held. Two outputs in the text no longer matched the server. `--check` printed 20 lines where the text showed 15: `ssh_hosts`, `tool:ssh-keygen`, `state_dir`, `remote_binary_roots` and `program_identity` were added after pass 4. `processes` returns the process as the one entry of a list `processes`, next to `total_processes` and `returned`; the text showed it without the list. Every other field the text shows was in pass 5's output under the same name.
+
+The outputs in the text now come from pass 5, cut to the same fields as before, with paths in the home directory shortened to `~` and three long `--check` lines cut short.
+
 ## Summary
 
 | Pass | Text | Bedrock | Fixes after it |
@@ -151,5 +174,6 @@ All Checks held, and no fix was needed: pass 4 is a full run of the final text. 
 | 2 | bc2dac8 | $0.47 | step 6 prompt and two sentences in step 7 (26f5982) |
 | 3 | 26f5982 | $0.52 | four changes of prose (611e5ce), step 13 Check (81a83cf) |
 | 4 | 81a83cf | $0.50 | none |
+| 5 | 32b3dc0, tool calls without an agent | none | the outputs in the text replaced by pass 5's |
 
 Bedrock cost over all passes: $2.09. The dry-run targets (`cl1` in each pass) were destroyed in step 13, and the development target `cl0` (its own allowlist and directories) with `target_destroy` after the check test.
