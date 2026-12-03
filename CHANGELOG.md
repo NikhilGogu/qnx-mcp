@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (3 December 2026)
 
 * SSH-only targets: `target_register` and `target_unregister` (21 tools) add an existing QNX 8.0 machine that is reachable only over SSH, such as QNX's QNX OS 8.0 AMI on AWS Graviton (aarch64le, user `qnxuser`), as a second target kind. `target_list` and `target_status` show `kind`. Offline tests only; no live AMI result is claimed (`tests/test_ssh_target_e2e.py` is the live suite).
 * `QNX_MCP_SSH_HOSTS` (operator allowlist of hosts) decides which machines may be registered; unset refuses all. The host key is pinned on first contact only if it hashes to the given `host_key_fingerprint` (or with `QNX_MCP_TRUST_FIRST_USE=1`), then checked with `StrictHostKeyChecking=yes`. Host-key checking is never disabled.
