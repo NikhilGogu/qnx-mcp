@@ -8,11 +8,11 @@ Build, run and debug on QNX 8.0 through 21 typed tools. The coding agent gets no
 
 QNX OS 8.0 | target: x86_64 QEMU image (QNX OS 8.0.0, built by mkqnximage) | toolchain: QNX SDP 8.0 (qcc with gcc 12.2.0, `ntox86_64-gdb` 14.2)
 
-In 50 timed-out runs of a hanging program, plain SSH left 50 processes and qnx-mcp left none. In 40 stale-core cases, gdb warned each time, then printed 30 unreadable stacks and 10 with the wrong function names. qnx-mcp refused all 40. Both arms of the agent study fixed 80 of 80 seeded bugs. The no-shell arm needed more turns ([What the study shows](#what-the-study-shows)).
+At the timeout, qnx-mcp ended all 50 of 50 ordinary hung programs, and none of the 50 that had started a new session with `setsid()`. It refused all 40 of 40 core files that did not match the build, returning `core_mismatch` instead of a backtrace. Both are the qnx-mcp results of our 30 November proof run ([docs/PROOF_TESTS.md](docs/PROOF_TESTS.md)). In the agent study, agents using qnx-mcp 0.2.1 (19 tools) with no shell on the target fixed 80 of 80 seeded bugs ([What the study shows](#what-the-study-shows)).
 
 [Quickstart](#quickstart) | [Run the proof tests](docs/PROOF_TESTS.md) | [Security model](#security-model)
 
-The reported live runs used QNX 8.0 x86_64 in QEMU, as root and with non-root program execution. Existing SSH targets can be registered. Registration has offline tests. No live AMI or board result is claimed here.
+The reported live runs used QNX 8.0 x86_64 in QEMU, as root and with non-root program execution. Existing SSH targets can be registered. Registration has offline tests only. No live AMI or board result is claimed here.
 
 ![The agent talks MCP to qnx-mcp on the build host, which builds with the QNX SDP and reaches the QNX OS 8.0 QEMU target over ssh](codelab/img/overview.png)
 
@@ -58,7 +58,7 @@ From there the agent can build, deploy, run, read crash backtraces, thread state
 ## What is new
 
 * Exact core path from dumper: a small helper on the target registers a pulse with dumper (`DCMD_DUMPER_NOTIFYEVENT`) before the program starts. When the program dies from a signal dumper handles, the helper waits for the pulse that carries the pid and asks `DCMD_DUMPER_GETPATH` for the core path. The agent never guesses a core file name.
-* Core provenance check: `get_crash` verifies the core's executable path, pid and GNU build ID against the binary that was deployed, and refuses a stale or mismatched core with `core_mismatch`. Plain gdb only warns. See [docs/PROOF_TESTS.md](docs/PROOF_TESTS.md).
+* Core provenance check: `get_crash` verifies the core's executable path, pid and GNU build ID against the binary that was deployed, and refuses a stale or mismatched core with `core_mismatch`. See [docs/PROOF_TESTS.md](docs/PROOF_TESTS.md).
 * Process-group cleanup: each run gets its own process group, which is killed when the program ends, so a hung program does not leave copies behind. A child that leaves its process group with `setsid()` can survive; `process_stop` can end it afterwards.
 
 ## Why it matters for QNX
@@ -136,7 +136,7 @@ claude mcp add -s project qnx -- ssh -T buildbox env "QNX_MCP_ALLOW_TARGETS='dev
 
 `qnx-mcp --check` on a machine without `/dev/kvm` says the same. This setup is untested from a Mac or a Windows machine.
 
-**Codex CLI** (tested, transcript in [docs/evidence/codex-session.json](docs/evidence/codex-session.json)), in `~/.codex/config.toml`:
+**Codex CLI** (one recorded smoke test, a `target_status` call; transcript in [docs/evidence/codex-session.json](docs/evidence/codex-session.json)), in `~/.codex/config.toml`:
 ```toml
 [mcp_servers.qnx]
 command = "ssh"
@@ -222,7 +222,7 @@ Tested on (commands and output in [docs/evidence/versions.txt](docs/evidence/ver
 | QEMU | 6.2.0 |
 | Python | 3.10.12, `mcp` SDK 2.3.0 |
 | OpenSSH client | 8.9p1 |
-| Clients | Claude Code 2.1.312, Codex CLI 0.160.0 |
+| Clients | Claude Code 2.1.312 (the agent study); Codex CLI 0.160.0 (one recorded `target_status` call) |
 
 aarch64 builds work (`build(arch="aarch64le")` is tested). aarch64 QEMU targets are not supported, but an existing aarch64le QNX 8.0 machine reachable over SSH (for example QNX's QNX OS 8.0 AMI on AWS Graviton) can be registered with `target_register`; that path has offline tests only, and no live run against a real machine is claimed (see "SSH-only targets").
 

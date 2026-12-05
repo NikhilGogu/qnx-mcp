@@ -1,0 +1,2603 @@
+{
+  "note": "qnx-mcp results from the 30 November proof run; this is the qnx-mcp arm, not the full comparison transcript.",
+  "source": "tests/test_proof_stale_core_e2e.py, QNX_MCP_PROOF_OUT, QNX_MCP_PROOF_ROUNDS=5, run of 30 Nov 2026 at 9b0ef8d",
+  "summary": {
+    "cases": 40,
+    "get_crash_refused_core_mismatch": 40,
+    "get_crash_printed_wrong": 0,
+    "get_crash_printed_unverified": 0,
+    "by_run_id_correct": 40
+  },
+  "cases": [
+    {
+      "case": "null/rebuilt_after_crash#1",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v2_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "5cc1a18d4c031a3e2a19b6c937f3bf2d",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-52139027bf85/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/two_crashes#1",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v1_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-98536c783264/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/leftover_old_core#1",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v1_o2_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "034cb97a65c1dba3f0cd32cb78b8a37a",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-47865901cb6f/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/no_build_id#1",
+      "crashed_binary": "null_v1_nobid_65a951",
+      "host_binary": "null_v2_nobid_65a951",
+      "crashed_build_id": "",
+      "host_build_id": "",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-4ac0e9676ada/null_v1_nobid_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": null
+      }
+    },
+    {
+      "case": "div/rebuilt_after_crash#1",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v2_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "8e893544321165ee57d4ca3a5f3eb6a8",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-c4b2c7ab11df/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/two_crashes#1",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v1_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-9f6159d794d3/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/leftover_old_core#1",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v1_o2_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "342bf936ccd24faf2c4390664b7b485f",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-db910ef0a977/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/no_build_id#1",
+      "crashed_binary": "div_v1_nobid_65a951",
+      "host_binary": "div_v2_nobid_65a951",
+      "crashed_build_id": "",
+      "host_build_id": "",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-89b92c5552fc/div_v1_nobid_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": null
+      }
+    },
+    {
+      "case": "null/rebuilt_after_crash#2",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v2_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "5cc1a18d4c031a3e2a19b6c937f3bf2d",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-32ba8da55556/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/two_crashes#2",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v1_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-e91bb9804dd6/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/leftover_old_core#2",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v1_o2_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "034cb97a65c1dba3f0cd32cb78b8a37a",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-91dd03aed4e5/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/no_build_id#2",
+      "crashed_binary": "null_v1_nobid_65a951",
+      "host_binary": "null_v2_nobid_65a951",
+      "crashed_build_id": "",
+      "host_build_id": "",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-57ad08814f3e/null_v1_nobid_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": null
+      }
+    },
+    {
+      "case": "div/rebuilt_after_crash#2",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v2_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "8e893544321165ee57d4ca3a5f3eb6a8",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-d001612e30e4/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/two_crashes#2",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v1_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-d306a6863a7f/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/leftover_old_core#2",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v1_o2_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "342bf936ccd24faf2c4390664b7b485f",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-5c7b5778afdc/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/no_build_id#2",
+      "crashed_binary": "div_v1_nobid_65a951",
+      "host_binary": "div_v2_nobid_65a951",
+      "crashed_build_id": "",
+      "host_build_id": "",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-a32f54126cb6/div_v1_nobid_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": null
+      }
+    },
+    {
+      "case": "null/rebuilt_after_crash#3",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v2_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "5cc1a18d4c031a3e2a19b6c937f3bf2d",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-2eeec4d4a601/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/two_crashes#3",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v1_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-c18fbbbe1015/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/leftover_old_core#3",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v1_o2_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "034cb97a65c1dba3f0cd32cb78b8a37a",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-3c6e79c43a34/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/no_build_id#3",
+      "crashed_binary": "null_v1_nobid_65a951",
+      "host_binary": "null_v2_nobid_65a951",
+      "crashed_build_id": "",
+      "host_build_id": "",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-ca1d2bfb7ca2/null_v1_nobid_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": null
+      }
+    },
+    {
+      "case": "div/rebuilt_after_crash#3",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v2_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "8e893544321165ee57d4ca3a5f3eb6a8",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-6e9f93555b70/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/two_crashes#3",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v1_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-94a91b00deaf/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/leftover_old_core#3",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v1_o2_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "342bf936ccd24faf2c4390664b7b485f",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-88387d6667f4/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/no_build_id#3",
+      "crashed_binary": "div_v1_nobid_65a951",
+      "host_binary": "div_v2_nobid_65a951",
+      "crashed_build_id": "",
+      "host_build_id": "",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-6ed716c78fc0/div_v1_nobid_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": null
+      }
+    },
+    {
+      "case": "null/rebuilt_after_crash#4",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v2_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "5cc1a18d4c031a3e2a19b6c937f3bf2d",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-bb6a7e86a77a/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/two_crashes#4",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v1_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-fc431300369b/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/leftover_old_core#4",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v1_o2_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "034cb97a65c1dba3f0cd32cb78b8a37a",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-ede5a60fe50b/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/no_build_id#4",
+      "crashed_binary": "null_v1_nobid_65a951",
+      "host_binary": "null_v2_nobid_65a951",
+      "crashed_build_id": "",
+      "host_build_id": "",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-a7465c88c2ad/null_v1_nobid_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": null
+      }
+    },
+    {
+      "case": "div/rebuilt_after_crash#4",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v2_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "8e893544321165ee57d4ca3a5f3eb6a8",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-7e73d736020f/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/two_crashes#4",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v1_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-9246e7de3015/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/leftover_old_core#4",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v1_o2_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "342bf936ccd24faf2c4390664b7b485f",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-abdd3b420c72/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/no_build_id#4",
+      "crashed_binary": "div_v1_nobid_65a951",
+      "host_binary": "div_v2_nobid_65a951",
+      "crashed_build_id": "",
+      "host_build_id": "",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-e0dc5a875073/div_v1_nobid_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": null
+      }
+    },
+    {
+      "case": "null/rebuilt_after_crash#5",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v2_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "5cc1a18d4c031a3e2a19b6c937f3bf2d",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-dce6d5e09921/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/two_crashes#5",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v1_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-f8dd0341ec2b/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/leftover_old_core#5",
+      "crashed_binary": "null_v1_65a951",
+      "host_binary": "null_v1_o2_65a951",
+      "crashed_build_id": "a63d98072af3682ae108fd2edfb26d71",
+      "host_build_id": "034cb97a65c1dba3f0cd32cb78b8a37a",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-d4e938feca91/null_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "null/no_build_id#5",
+      "crashed_binary": "null_v1_nobid_65a951",
+      "host_binary": "null_v2_nobid_65a951",
+      "crashed_build_id": "",
+      "host_build_id": "",
+      "truth_stack": [
+        [
+          "lookup",
+          7
+        ],
+        [
+          "process",
+          13
+        ],
+        [
+          "main",
+          21
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-a9f899e1f95d/null_v1_nobid_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "lookup",
+              7
+            ],
+            [
+              "process",
+              13
+            ],
+            [
+              "main",
+              21
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": null
+      }
+    },
+    {
+      "case": "div/rebuilt_after_crash#5",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v2_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "8e893544321165ee57d4ca3a5f3eb6a8",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-db0c23c2a123/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/two_crashes#5",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v1_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-a0a41405190d/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/leftover_old_core#5",
+      "crashed_binary": "div_v1_65a951",
+      "host_binary": "div_v1_o2_65a951",
+      "crashed_build_id": "9431ae20d66ec05634048b0193ffb38b",
+      "host_build_id": "342bf936ccd24faf2c4390664b7b485f",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-8efe04c3246f/div_v1_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": {
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "case": "div/no_build_id#5",
+      "crashed_binary": "div_v1_nobid_65a951",
+      "host_binary": "div_v2_nobid_65a951",
+      "crashed_build_id": "",
+      "host_build_id": "",
+      "truth_stack": [
+        [
+          "scale",
+          5
+        ],
+        [
+          "average",
+          12
+        ],
+        [
+          "main",
+          20
+        ]
+      ],
+      "qnx_mcp_get_crash": {
+        "same_inputs": {
+          "error_code": "core_mismatch",
+          "verified": null,
+          "frames_printed": 0,
+          "stack": [],
+          "verdict": "refused"
+        },
+        "by_run_id": {
+          "run_core_path": "/tmp/qnx-mcp/runs/r-c955b1666a56/div_v1_nobid_65a951.1.core",
+          "error": null,
+          "error_code": null,
+          "verified": true,
+          "stack": [
+            [
+              "scale",
+              5
+            ],
+            [
+              "average",
+              12
+            ],
+            [
+              "main",
+              20
+            ]
+          ],
+          "verdict": "correct"
+        },
+        "control_right_binary": null
+      }
+    }
+  ]
+}

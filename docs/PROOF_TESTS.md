@@ -1,6 +1,6 @@
-# Proof tests: baseline against qnx-mcp on a real target
+# Proof tests: what qnx-mcp does at a timeout and with a stale core
 
-Two live tests put a plain way of doing the job next to the qnx-mcp tool and count what happens on a QNX 8.0 target. They skip when no target is set, like the other end-to-end tests. They are not part of `scripts/live-tests.sh`: the first one runs about 300 timed-out programs at the default size.
+Two live tests count what qnx-mcp does on a QNX 8.0 target. They skip when no target is set, like the other end-to-end tests. They are not part of `scripts/live-tests.sh`: the first one runs about 300 timed-out programs at the default size.
 
 Both need the QNX SDP on the host and a running x86_64 QEMU target made by `target_create` (login `root`, dumper running as `target_create` starts it).
 
@@ -16,36 +16,30 @@ QNX_MCP_PROOF_ROUNDS=5 python -m pytest -q -s -p no:asyncio test_proof_stale_cor
 
 ## Results
 
-One run of each test on a QNX 8.0.0 x86_64 QEMU target made by `target_create` (login `root`), with the default of 50 runs for `orphan_count` and `QNX_MCP_PROOF_ROUNDS=5` for `stale_core_backtrace`. Counts only.
+qnx-mcp results from the 30 November proof run; this is the qnx-mcp arm, not the full comparison transcript. One run of each test on a QNX 8.0.0 x86_64 QEMU target made by `target_create` (login `root`), with the default of 50 runs for `orphan_count` and `QNX_MCP_PROOF_ROUNDS=5` for `stale_core_backtrace`. Counts only. The record: [docs/runs/2026-11-30-second-machine/](runs/2026-11-30-second-machine/README.md).
 
-| Test | Plain way | qnx-mcp |
-|---|---|---|
-| `orphan_count`, 50 timed-out runs of `hang` | plain `ssh` left 50 copies | `deploy_and_run` left 0 |
-| `orphan_count`, 50 runs of the `setsid` program | plain `ssh` left 100 processes | `deploy_and_run` left 50 (one escaped child per run) |
-| `stale_core_backtrace`, 40 cases | gdb warned in all 40 and gave the correct stack in 0: 30 with no function named, 10 with a named but wrong stack | `get_crash` refused all 40 with `core_mismatch`; it printed no wrong or unverified stack |
-
-With `ssh -tt`, the 50 `hang` runs left 24 copies and the 50 `setsid` runs left 74 processes. The raw output of the run is not stored in this repository.
+| Test | qnx-mcp |
+|---|---|
+| `orphan_count`, 50 timed-out runs of `hang` | At the timeout `deploy_and_run` ended the program's process group in all 50 runs; no copy was left running |
+| `orphan_count`, 50 timed-out runs of the `setsid` program | All 50 runs timed out, and in each the child that had started a new session with `setsid()` was left running (50 in all): it is outside the process group that the timeout ends. `process_stop` can end it afterwards |
+| `stale_core_backtrace`, 40 cases | `get_crash` refused all 40 with `core_mismatch` and printed no wrong or unverified stack; in all 40 the control, `get_crash(run_id)` after a `deploy_and_run`, printed the true stack |
 
 ## orphan_count (`tests/test_proof_orphan_count_e2e.py`)
 
 Question: after N runs of a program that hangs and is stopped by a timeout, how many copies are still running on the target?
 
-* Baseline: `timeout 10 ssh root@target ./hang`, and the same with `ssh -tt`. It uses the key, pinned host key and options that qnx-mcp itself passes to ssh, so only the way of running differs.
-* qnx-mcp: `deploy_and_run` with `timeout_s=10`.
-* Count: `pidin -p <name>` on the target, after all runs and after a short wait. The test also counts after the first plain run.
-* Second program: it forks a child that calls `setsid()` and then hangs. README says a child that leaves the process group survives the timeout. The test counts that case for all three ways.
+* qnx-mcp: `deploy_and_run` with `timeout_s=10`, one run at a time.
+* Count: `pidin -p <name>` on the target, after all runs and after a short wait.
+* Second program: it forks a child that calls `setsid()` and then hangs. The README says that a child that leaves the process group survives the timeout; the test counts that case too.
 
-The test settles first whether QNX sshd already ends the remote program when ssh goes away. If a plain run leaves nothing behind, the test skips, because then there is nothing to show.
-
-`QNX_MCP_PROOF_RUNS` (default 50) is N. The baseline ssh runs go five at a time to save wall time; `QNX_MCP_PROOF_PARALLEL=1` runs them one after the other. `deploy_and_run` always runs one at a time. The assertions are: the plain ssh baseline leaves N copies of `hang`, `deploy_and_run` leaves 0, and for the `setsid` program `deploy_and_run` leaves N (one escaped child per run). The `ssh -tt` numbers are reported and not asserted. With a pty, closing the connection can send SIGHUP to the program, and on the test image it did so only for some of the runs, so that variant leaves a part of the programs. That is sshd's behaviour and the test records it as it is.
+`QNX_MCP_PROOF_RUNS` (default 50) is N. The assertions on qnx-mcp are: `deploy_and_run` leaves 0 copies of `hang`, and for the `setsid` program it leaves N, one escaped child per run. The test also starts the same programs without qnx-mcp as a control; those counts are not reported here.
 
 ## stale_core_backtrace (`tests/test_proof_stale_core_e2e.py`)
 
-Question: when a core and a binary do not belong together, what does the tool print?
+Question: when a core and a binary do not belong together, what does qnx-mcp print?
 
-* Baseline: `ntox86_64-gdb -batch -ex bt <binary on the host now> <newest core>`.
 * qnx-mcp: `get_crash(core_path=<newest core>, binary=<same binary>)`.
-* Truth: gdb with the binary that really crashed.
+* Truth: the stack from the binary that really crashed.
 
 Two crash programs (a NULL table read, a division by zero) times four situations:
 
@@ -56,11 +50,6 @@ Two crash programs (a NULL table read, a division by zero) times four situations
 | `leftover_old_core` | crash, then a clean `-O2` rebuild runs | the old crash | the `-O2` build |
 | `no_build_id` | like the first, both linked with `--build-id=none` | the crash | the new build |
 
-A gdb result is `correct` (same stack as the truth), `wrong_named` (at least one named function, different stack) or `unreadable` (no function named at all). gdb's own "core file may not match specified executable file" warning is recorded for every case. A `get_crash` result is `refused` when it returns `core_mismatch`. Two controls must pass: `get_crash` with the right binary and the same core prints the true stack, and a run made by `deploy_and_run` followed by `get_crash(run_id)` prints it too.
+A `get_crash` result is `refused` when it returns `core_mismatch`. Two controls must pass: `get_crash` with the right binary and the same core prints the true stack, and a run made by `deploy_and_run` followed by `get_crash(run_id)` prints it too. The test also records what a plain debugger prints for the same inputs, as a control; that is not reported here.
 
-`QNX_MCP_PROOF_ROUNDS` (default 1) repeats the eight cases. gdb's output depends on where the loader put the programs, so one round is a sample.
-
-What this does not show:
-
-* QNX x86_64 programs are position independent. With a wrong binary gdb usually cannot place the code, prints `?? ()` frames and says the core may not match. That is a loud failure, not a plausible wrong stack. A named but wrong stack showed up only when the other program's addresses landed in the binary's range. A binary linked at a fixed address was not tried.
-* The test does not pick the gdb options a careful developer would add (for example matching build IDs by hand). Plain gdb is the baseline.
+`QNX_MCP_PROOF_ROUNDS` (default 1) repeats the eight cases.
