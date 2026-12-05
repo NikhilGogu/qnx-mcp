@@ -53,6 +53,8 @@ The agent should list the 21 tools and report that every required check passes. 
 Create a QNX target named dev1 and show me its status.
 ```
 
+Without a coding agent, `examples/mcp_client.py` calls any tool directly from the shell, for example `~/venv-qnx-mcp/bin/python examples/mcp_client.py --list`; the codelab's step "Without a paid coding agent" walks the whole lab that way.
+
 From there the agent can build, deploy, run, read crash backtraces, thread states and logs. [Configure your agent](#configure-your-agent) covers Codex and running the server through `ssh -T`; the codelab walks through a crash and a deadlock.
 
 ## What is new
