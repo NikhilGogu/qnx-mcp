@@ -1,0 +1,14 @@
+--- a/hub/hub.c
++++ b/hub/hub.c
+@@ -70,10 +70,10 @@
+             latest.value[i] = read_sensor(i, seq);
+         }
+         latest.seq = seq;
++        pthread_mutex_unlock(&table_lock); /* never hold the lock across a blocking MsgSend() */
+         struct request req = {MSG_PUBLISH, seq};
+         struct table ack;
+         MsgSend(coid, &req, sizeof req, &ack, sizeof ack);
+-        pthread_mutex_unlock(&table_lock);
+         usleep(100 * 1000);
+     }
+     return NULL;

@@ -1,0 +1,28 @@
+{
+  "note": "qnx-mcp results from the 30 November proof run; this is the qnx-mcp arm, not the full comparison transcript.",
+  "source": "tests/test_proof_orphan_count_e2e.py, QNX_MCP_PROOF_OUT, run of 30 Nov 2026 at 9b0ef8d",
+  "runs_per_case": 50,
+  "timeout_s": 10,
+  "target": "mcp1",
+  "uname": "QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64",
+  "cases": {
+    "hang": {
+      "qnx_mcp_deploy_and_run": {
+        "runs": 50,
+        "outcomes": {
+          "timeout": 50
+        },
+        "left_after_all_runs": 0
+      }
+    },
+    "setsid": {
+      "qnx_mcp_deploy_and_run": {
+        "runs": 50,
+        "outcomes": {
+          "timeout": 50
+        },
+        "left_after_all_runs": 50
+      }
+    }
+  }
+}

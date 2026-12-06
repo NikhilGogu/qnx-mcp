@@ -16,16 +16,18 @@ Deviations from the README: the targets are called `mcp1` and `mcp2`, with `QNX_
 | Command | Exit | Counts |
 |---|---|---|
 | `qnx-mcp --check` | 0 | 20 lines, all `ok`; `environment_check: ok` ([check.txt](check.txt)) |
-| `QNX_MCP_E2E_TARGET=mcp1 QNX_MCP_E2E_CREATE=mcp2 QNX_MCP_E2E_RUN_AS=1000:1000 scripts/live-tests.sh` | 0 | 432 passed, 0 failed, 0 skipped: 380 offline, 33 with the SDP, 12 slice and shell-free, 3 lifecycle, 4 non-root ([live-tests.log](live-tests.log)) |
-| `QNX_MCP_E2E_TARGET=mcp1 QNX_MCP_PROOF_OUT=<dir> python -m pytest -q -s -p no:asyncio test_proof_orphan_count_e2e.py` | 0 | 1 passed ([orphan_count.json](orphan_count.json)) |
-| `QNX_MCP_E2E_TARGET=mcp1 QNX_MCP_PROOF_OUT=<dir> QNX_MCP_PROOF_ROUNDS=5 python -m pytest -q -s -p no:asyncio test_proof_stale_core_e2e.py` | 0 | 1 passed ([stale_core_backtrace.json](stale_core_backtrace.json)) |
+| `QNX_MCP_E2E_TARGET=mcp1 QNX_MCP_E2E_CREATE=mcp2 QNX_MCP_E2E_RUN_AS=1000:1000 scripts/live-tests.sh` | 0 | 432 passed, 0 failed, 0 skipped: 380 offline, 33 requiring the SDP, and 19 live guest tests (12 slice and shell-free, 3 lifecycle, 4 non-root) ([live-tests.log](live-tests.log)) |
+| `QNX_MCP_E2E_TARGET=mcp1 QNX_MCP_PROOF_OUT=<dir> python -m pytest -q -s -p no:asyncio test_proof_orphan_count_e2e.py` | 0 | 1 passed ([orphan_count-qnx-mcp-extract.json](orphan_count-qnx-mcp-extract.json), the qnx-mcp arm) |
+| `QNX_MCP_E2E_TARGET=mcp1 QNX_MCP_PROOF_OUT=<dir> QNX_MCP_PROOF_ROUNDS=5 python -m pytest -q -s -p no:asyncio test_proof_stale_core_e2e.py` | 0 | 1 passed ([stale_core_backtrace-qnx-mcp-extract.json](stale_core_backtrace-qnx-mcp-extract.json), the qnx-mcp arm) |
+
+qnx-mcp results from the 30 November proof run; this is the qnx-mcp arm, not the full comparison transcript.
 
 ### orphan_count: 50 timed-out runs of each program
 
-| Program | plain `ssh` | `ssh -tt` | `deploy_and_run` |
-|---|---|---|---|
-| `hang` | 50 left running | 24 left running | 0 left running (50 outcomes `timeout`) |
-| `setsid` program | 100 left running | 74 left running | 50 left running (the child that left the process group, one per run) |
+| Program | `deploy_and_run` |
+|---|---|
+| `hang` | 0 left running (50 outcomes `timeout`) |
+| `setsid` program | 50 left running (the child that left the process group, one per run) |
 
 ### stale_core_backtrace: 40 cases
 
@@ -33,10 +35,6 @@ Two crash programs, four situations, five rounds.
 
 | Result | Cases |
 |---|---|
-| gdb gave the correct stack | 0 |
-| gdb named no function | 30 |
-| gdb named functions, wrong stack | 10 (all `two_crashes`) |
-| gdb warned that the core may not match | 40 |
 | `get_crash` refused with `core_mismatch` | 40 |
 | `get_crash` printed a wrong or unverified stack | 0 |
 | Control: `get_crash(run_id)` printed the true stack | 40 |
@@ -46,5 +44,5 @@ These are the counts in [docs/PROOF_TESTS.md](../../PROOF_TESTS.md), "Results".
 ## Files
 
 - `live-tests.log`: the log `scripts/live-tests.sh` wrote. Measured times are replaced by `[time cut]`: pytest's durations, the time of each tool call, the `*_ms` fields, clock times in log records and file times. Test settings stay (timeouts, the cancel after 3 s, the 1 s grace).
-- `orphan_count.json`, `stale_core_backtrace.json`: written by the two proof tests through `QNX_MCP_PROOF_OUT`, unchanged.
+- `orphan_count-qnx-mcp-extract.json`, `stale_core_backtrace-qnx-mcp-extract.json`: extracts of the files the two proof tests wrote through `QNX_MCP_PROOF_OUT`, with only the qnx-mcp arm and its controls; each says so in its `note` field. The full files with the control arms are not published.
 - `check.txt`: the output of `qnx-mcp --check` on this machine.

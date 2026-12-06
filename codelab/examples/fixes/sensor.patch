@@ -1,0 +1,23 @@
+--- a/sensor/sensor.c
++++ b/sensor/sensor.c
+@@ -28,8 +28,8 @@
+     {"accel_x", 0.00981, 12.0, 20.0, "m/s2"},
+     {"accel_y", 0.00981, -7.0, 20.0, "m/s2"},
+     {"accel_z", 0.00981, 3.0, 20.0, "m/s2"},
+-    {"gyro_z", 0.0175, 0.0, 8.7, "rad/s"},
+     {"baro", 0.01, 0.0, 1100.0, "hPa"},
++    {"gyro_z", 0.0175, 0.0, 8.7, "rad/s"}, /* bsearch() needs the table sorted by name */
+ };
+ #define NCHANNELS (sizeof calibrations / sizeof calibrations[0])
+ 
+@@ -81,6 +81,10 @@
+         return NULL;
+     }
+     const struct calibration *cal = find_calibration(channel);
++    if (cal == NULL) {
++        slog2f(logbuf, 0, SLOG2_WARNING, "line %d: unknown channel %s", line_no, channel);
++        return NULL;
++    }
+     *value = calibrate(cal, raw);
+     if (*value > cal->limit || *value < -cal->limit) {
+         slog2f(logbuf, 0, SLOG2_WARNING, "line %d: %s reading %.2f %s is outside +/-%.2f", line_no, cal->channel, *value,

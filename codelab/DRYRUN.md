@@ -165,6 +165,26 @@ Every Check held. Two outputs in the text no longer matched the server. `--check
 
 The outputs in the text now come from pass 5, cut to the same fields as before, with paths in the home directory shortened to `~` and three long `--check` lines cut short.
 
+## Pass 6: the route without a paid coding agent
+
+The text at 8fc26bc (the pull request that adds the route), on 5 December 2026, on the second host of pass 5: an 8-core x86_64 cloud virtual machine with KVM, Ubuntu 22.04.5, QNX SDP 8.0, QEMU 6.2.0 and Python 3.10.12. `CODELAB` was `~/qnx-codelab` and the target `cl1`, as in the text. One deviation: `git clone` took the pull request's branch, because the route was not on main yet. Every command of step 3 ran as written. Then the route of "Without a paid coding agent" in step 4: the shell settings, the `qcall` function, and in each later step the calls the step shows, made with `qcall`, each `run_id` and `pid` taken from the output of the call before. The three code changes were the `sed` line and the two patches in the route's table. No model and no agent took part: 31 runs of `examples/mcp_client.py`, one per call, `--list` included.
+
+| Step | Result |
+|---|---|
+| 3 Install | clone of the branch; `ls` shows `hub` and `sensor`; `--check`: 20 lines `ok`, `environment_check: ok` |
+| 4 Connect, without an agent | `qcall --list`: 21 tools; `environment_check` ok, no failed check |
+| 5 Create a target | `target_create` ok, `running`; `target_list` and `target_status` show `cl1` as `running` |
+| 6 Build | after the step's `sed`: `build_failed`, 2 errors and 1 warning; after the route's `sed`: build ok, 1 artifact |
+| 7 Crash | `file_put` ok; `outcome: crashed`, SIGSEGV; `get_crash`: `calibrate` at `sensor.c:71`, fault address `0x8`, verified |
+| 8 Fix | `git apply` of `sensor.patch`; build ok; `exit_code` 0, `20 readings from 23 lines`; `diff -u` shows the two edits |
+| 9 Service | `run_start` `running`; the second `run_poll` starts at the first one's `stdout_next` (168) |
+| 10 Logs | 7 warnings `line 12: gyro_z reading 10.71 rad/s is outside +/-8.70`; `run_stop` `outcome: stopped` |
+| 11 Hang | only the first line, then nothing; JOIN, MUTEX, SEND, REPLY; after `git apply` of `hub.patch`: JOIN, RECEIVE, NANOSLEEP, NANOSLEEP and `table` lines |
+| 12 Safety | `target_not_allowed` for `lab2`; `"/tmp/sensor/samples.csv; reboot"` arrived as one argument, `exit_code` 1, `No such file or directory`; the target still running |
+| 13 Clean up | `target_destroy` ok |
+
+Every Check held. The number of warnings differs from pass 5 (7 against 6); there is one per pass through the file, so it depends on how long the service ran.
+
 ## Summary
 
 | Pass | Text | Bedrock | Fixes after it |
@@ -175,5 +195,6 @@ The outputs in the text now come from pass 5, cut to the same fields as before, 
 | 3 | 26f5982 | $0.52 | four changes of prose (611e5ce), step 13 Check (81a83cf) |
 | 4 | 81a83cf | $0.50 | none |
 | 5 | 32b3dc0, tool calls without an agent | none | the outputs in the text replaced by pass 5's |
+| 6 | 8fc26bc, the route without a paid coding agent | none | none |
 
 Bedrock cost over all passes: $2.09. The dry-run targets (`cl1` in each pass) were destroyed in step 13, and the development target `cl0` (its own allowlist and directories) with `target_destroy` after the check test.
