@@ -1,6 +1,6 @@
 ---
 name: qnx-mcp
-description: "Which qnx-mcp tool (mcp__qnx__*) to use for QNX OS 8.0 work on QEMU targets and on QNX 8.0 machines registered over SSH: create, start, stop and destroy targets; build with the QNX SDP; run programs once or in the background, including programs already installed on the target; copy files and list target directories; stop processes qnx-mcp did not start; turn a crash into a source-level backtrace; diagnose hangs from thread states; read slog2 logs. Read this before building or running anything when the qnx MCP tools are available, and especially when you have no shell on the target. Written for qnx-mcp v0.4.0 (21 tools)."
+description: "Which qnx-mcp tool (mcp__qnx__*) to use for QNX OS 8.0 work on QEMU targets and on QNX 8.0 machines registered over SSH: create, start, stop and destroy targets; build with the QNX SDP; run programs once or in the background, including programs already installed on the target; copy files and list target directories; stop processes qnx-mcp did not start; turn a crash into a source-level backtrace; diagnose hangs from thread states; read slog2 logs. Read this before building or running anything when the qnx MCP tools are available, and especially when you have no shell on the target. Written for qnx-mcp v0.4.1 (21 tools)."
 license: Apache-2.0
 ---
 
