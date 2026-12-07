@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 (7 December 2026)
+
+The server is that of 0.4.0. This release adds a command-line client and the records written since then.
+
+* `examples/mcp_client.py` calls one qnx-mcp tool from the shell and prints its result as JSON, with no coding agent. Step 4 of the codelab has a route that uses it, "Without a paid coding agent"; pass 6 in `codelab/DRYRUN.md` walked that route on a QNX 8.0 QEMU target.
+* `docs/PROOF_TESTS.md` and the run record of 30 Nov 2026 give qnx-mcp's own results.
+* Codelab: the authors' names in full.
+
 ## 0.4.0 (3 December 2026)
 
 * SSH-only targets: `target_register` and `target_unregister` (21 tools) add an existing QNX 8.0 machine that is reachable only over SSH, such as QNX's QNX OS 8.0 AMI on AWS Graviton (aarch64le, user `qnxuser`), as a second target kind. `target_list` and `target_status` show `kind`. Offline tests only; no live AMI result is claimed (`tests/test_ssh_target_e2e.py` is the live suite).
