@@ -5,7 +5,7 @@ categories: qnx, ai, codelabs
 tags: beginner
 difficulty: 2
 status: published
-authors: Nikhil Reddy Gogu, Yashaswin Puranik
+authors: Nikhil Reddy Gogu, Yashaswin Sharma Puranik
 feedback_link: https://github.com/NikhilGogu/qnx-mcp/issues
 
 
