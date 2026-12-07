@@ -16,7 +16,7 @@ The reported live runs used QNX 8.0 x86_64 in QEMU, as root and with non-root pr
 
 ![The agent talks MCP to qnx-mcp on the build host, which builds with the QNX SDP and reaches the QNX OS 8.0 QEMU target over ssh](codelab/img/overview.png)
 
-* Demo video: [qnx-mcp: 50 stuck tests on QNX 8.0, none left behind](https://youtu.be/rCrVUkZvt9k)
+* Demo video: [qnx-mcp: 50 stuck tests on QNX 8.0, none left behind](https://youtu.be/V8K_4v0NZ_8)
 * Step-by-step codelab: [Give your AI coding agent a QNX target](https://nikhil-qnx-codelabs.pages.dev/qnx-mcp-agent-target/)
 * Design notes: [docs/DESIGN.md](docs/DESIGN.md). Test logs and target observations: [docs/evidence](docs/evidence).
 
