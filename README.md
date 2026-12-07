@@ -8,7 +8,7 @@ Build, run and debug on QNX 8.0 through 21 typed tools. The coding agent gets no
 
 QNX OS 8.0 | target: x86_64 QEMU image (QNX OS 8.0.0, built by mkqnximage) | toolchain: QNX SDP 8.0 (qcc with gcc 12.2.0, `ntox86_64-gdb` 14.2)
 
-In 50 timed-out runs of a hanging program, plain SSH left 50 processes and qnx-mcp left none. In 40 stale-core cases, gdb warned each time, then printed 30 unreadable stacks and 10 with the wrong function names. qnx-mcp refused all 40. Both arms of the agent study fixed 80 of 80 seeded bugs. The no-shell arm needed more turns ([What the study shows](#what-the-study-shows)).
+At the timeout, qnx-mcp ended all 50 of 50 hung test programs. It refused all 40 of 40 core files that did not match the build, returning `core_mismatch` instead of a backtrace ([docs/PROOF_TESTS.md](docs/PROOF_TESTS.md)). In the agent study, agents with an earlier version of qnx-mcp and no shell on the target fixed 80 of 80 seeded bugs ([What the study shows](#what-the-study-shows)).
 
 [Quickstart](#quickstart) | [Run the proof tests](docs/PROOF_TESTS.md) | [Security model](#security-model)
 
@@ -53,12 +53,14 @@ The agent should list the 21 tools and report that every required check passes. 
 Create a QNX target named dev1 and show me its status.
 ```
 
+Without a coding agent, `examples/mcp_client.py` calls any tool directly from the shell, for example `~/venv-qnx-mcp/bin/python examples/mcp_client.py --list`; the codelab's step "Without a paid coding agent" walks the whole lab that way.
+
 From there the agent can build, deploy, run, read crash backtraces, thread states and logs. [Configure your agent](#configure-your-agent) covers Codex and running the server through `ssh -T`; the codelab walks through a crash and a deadlock.
 
 ## What is new
 
 * Exact core path from dumper: a small helper on the target registers a pulse with dumper (`DCMD_DUMPER_NOTIFYEVENT`) before the program starts. When the program dies from a signal dumper handles, the helper waits for the pulse that carries the pid and asks `DCMD_DUMPER_GETPATH` for the core path. The agent never guesses a core file name.
-* Core provenance check: `get_crash` verifies the core's executable path, pid and GNU build ID against the binary that was deployed, and refuses a stale or mismatched core with `core_mismatch`. Plain gdb only warns. See [docs/PROOF_TESTS.md](docs/PROOF_TESTS.md).
+* Core provenance check: `get_crash` verifies the core's executable path, pid and GNU build ID against the binary that was deployed, and refuses a stale or mismatched core with `core_mismatch`. See [docs/PROOF_TESTS.md](docs/PROOF_TESTS.md).
 * Process-group cleanup: each run gets its own process group, which is killed when the program ends, so a hung program does not leave copies behind. A child that leaves its process group with `setsid()` can survive; `process_stop` can end it afterwards.
 
 ## Why it matters for QNX

@@ -60,7 +60,7 @@ You need:
     `virsh` should list `default` as `active`. `check-net` prints nothing when QEMU may already use `virbr0`; otherwise it asks once for your sudo password to make `qemu-bridge-helper` setuid root and add `allow virbr0` to QEMU's `bridge.conf`.
 3. **Python 3.10 or later** (`python3 --version`).
 4. **An SSH key without a passphrase** at `~/.ssh/id_ed25519`. qnx-mcp installs its public half into the target image. If you have none: `ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519`.
-5. **A coding agent:** [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) (used in this codelab) or [Codex CLI](https://github.com/openai/codex).
+5. **A coding agent:** [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) (used in this codelab) or [Codex CLI](https://github.com/openai/codex). Without one, the client in "Without a paid coding agent" (step 4) makes the same tool calls with no model.
 
 > aside negative
 >
@@ -199,6 +199,31 @@ codex
 ```
 
 `codex mcp list` should show `qnx` as `enabled`. This configuration was checked with `codex mcp list` (Codex CLI 0.160.0); the full run of this codelab used Claude Code. When you are done, delete the `[mcp_servers.qnx]` lines from `~/.codex/config.toml` and remove `~/.codex/skills/qnx-mcp`.
+
+### Without a paid coding agent
+
+Claude Code and Codex need a paid plan or API credits. Without one you can make every tool call of this codelab yourself, with no model: `examples/mcp_client.py` in the clone starts `qnx-mcp` the way an agent does, calls one tool and prints the result as JSON. Give your shell the same four settings and a short name for the client:
+
+```bash
+cd $CODELAB/work
+export QNX_MCP_ALLOW_TARGETS=cl1 QNX_MCP_TARGETS_DIR=$CODELAB/targets \
+       QNX_MCP_STATE_DIR=$CODELAB/state QNX_MCP_WORKSPACE=$CODELAB/work
+qcall() { "$CODELAB/venv/bin/python" "$CODELAB/qnx-mcp/examples/mcp_client.py" "$@"; }
+qcall --list
+qcall environment_check
+```
+
+`qcall --list` prints the 21 tools, and `environment_check` returns every required check as `ok`.
+
+In each later step the text shows the call the agent makes, for example `target_create(name="cl1")`. Make it as `qcall target_create name=cl1`. A value in brackets is passed as JSON: `'args=["/tmp/sensor/samples.csv"]'`. Take each `run_id` and `pid` from the output of the call before. Where the text asks the agent to change the code, make the change yourself, then call the tools the step shows:
+
+| Step | In place of the prompt | Then |
+|---|---|---|
+| Build and read compiler diagnostics | `sed -i 's/cal->gain/cal->scale/' $CODELAB/work/sensor/sensor.c` | `qcall build path=$CODELAB/work/sensor system=make` |
+| Fix, rebuild, rerun | `git apply $CODELAB/qnx-mcp/codelab/examples/fixes/sensor.patch` (in `$CODELAB/work`) | `build`, then `deploy_and_run`, as in the step |
+| Diagnose a hang from thread states | `git apply $CODELAB/qnx-mcp/codelab/examples/fixes/hub.patch` (in `$CODELAB/work`) | `qcall build path=$CODELAB/work/hub`, then `run_start`, `run_poll` and `processes`, as in the step |
+
+The prompts that only ask for information map to the calls the step shows; [codelab/DRYRUN.md](https://github.com/NikhilGogu/qnx-mcp/blob/main/codelab/DRYRUN.md), pass 6, lists every call of a walk made this way.
 
 ### Check
 
